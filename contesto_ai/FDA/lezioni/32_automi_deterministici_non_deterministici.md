@@ -2,6 +2,7 @@
 corso: FDA
 lezione: "32"
 titolo: "Automi deterministici, non deterministici e linguaggi regolari"
+data: 2026-12-17
 docenti: Stefano Berardi
 sopratitolo: Canale B · Lezione 32 · Libro, parte 2, §12.5
 derivazioni: si
@@ -38,7 +39,7 @@ genera_html: true
 - Grammatiche regolari, automi deterministici e automi non deterministici descrivono la stessa famiglia di linguaggi: i **linguaggi regolari**.
 
 > [!CANALI]
-> **Canale B.** È la lezione 33 del docente, la 32 di questi appunti, prevista per giovedì 17/12, dalle 9 alle 11. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Sezione 12.5 Equivalenza tra Grammatiche Regolari, Automi deterministici e Automi non-deterministici sempre a stati finiti». Serve la [lezione 31](31_grammatiche_regolari_automi_non_deterministici.html).
+> **Canale B.** È la lezione 33 del docente, la 32 di questi appunti, di giovedì 17/12, dalle 9 alle 11. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Sezione 12.5 Equivalenza tra Grammatiche Regolari, Automi deterministici e Automi non-deterministici sempre a stati finiti». Serve la [lezione 31](31_grammatiche_regolari_automi_non_deterministici.html).
 >
 > **Canali A e C.** Il libro e l'esame sono gli stessi.
 >

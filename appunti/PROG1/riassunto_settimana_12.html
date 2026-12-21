@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YcsbHcuMuVAacs70R2MUzu76uz9nI9XrvmmdRH+Bzzg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../../assets/js/memoria.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S12 · Settimana 12: ricorsione con intervalli e ricorsione dicotomica</title>
+<meta name="lezione" content="S12">
+<meta name="data" content="2026-12-15">
+<meta name="tipo" content="riassunto">
+<meta name="description" content="Riassunto della settimana 12 di Programmazione I (canale B): il laboratorio 10 sulla ricorsione con intervalli semiaperti, le coppie di array, la ricerca binaria ricorsiva, la somma di due, la radice quadrata per dimezzamenti, le matrici e la ricorsione non lineare.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080d19'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%233fe0cc' stroke-opacity='.55'/%3E%3Ctext x='16' y='22.5' font-family='Consolas,monospace' font-size='18' font-weight='700' text-anchor='middle' fill='%233fe0cc'%3E%C2%A7%3C/text%3E%3C/svg%3E">
+<script>
+  var t = null; try { t = localStorage.getItem('appunti:tema'); if (localStorage.getItem('appunti:moto') === 'ridotto') document.documentElement.classList.add('meno-moto'); } catch (e) {} if (t !== 'dark') document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'oled');
+</script>
+<link rel="preload" href="../../assets/fonts/plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/appunti.css">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<link rel="expect" href="#barra" blocking="render">
+<!-- pagina generata da strumenti/lezioni.mjs a partire da contesto_ai/PROG1/riassunti/settimana_12.md: modifica il Markdown, non questa pagina -->
+</head>
+<body>
+<!-- TESTATA:INIZIO (generata da strumenti/genera_materie.py) -->
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<div class="sfondo" aria-hidden="true"><canvas class="incroci"></canvas><canvas id="rete"></canvas></div>
+<script src="../../assets/js/rete.js"></script>
+<header class="barra" id="barra">
+  <div class="barra-in">
+    <a class="marchio" href="../../index.html"><span class="glifo" aria-hidden="true">§</span><span class="nome"><b>Appunti di Informatica</b><small>UniTo · 2026/27</small></span></a>
+    <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span></button>
+    <nav aria-label="Sito">
+      <a href="../../index.html#corsi">Corsi</a>
+      <a href="https://github.com/giftednko/unito-informatica/blob/main/contesto_ai/unito_informatica.md">Informazioni</a>
+      <a href="https://github.com/giftednko/unito-informatica/tree/main/contesto_ai">Per le AI</a>
+      <a href="https://giftednko.github.io/unito-ofa-matematica/">OFA</a>
+      <a href="https://github.com/giftednko/unito-informatica">GitHub</a>
+      <button type="button" class="theme solo-icona" id="theme-toggle" aria-label="Tema: scuro" title="Tema: scuro"><span class="testo-btn">Tema: scuro</span></button>
+      <button type="button" class="theme oled-btn" id="oled-toggle" aria-pressed="true" title="Nero OLED: sfondo nero e colore principale bianco">OLED</button>
+      <button type="button" class="theme solo-icona anim-btn" id="anim-toggle" aria-pressed="true" aria-label="Animazioni: attive" title="Animazioni: attive"><span class="testo-btn">Animazioni: attive</span></button>
+    </nav>
+  </div>
+  <div class="avanzamento" aria-hidden="true"></div>
+</header>
+<!-- TESTATA:FINE -->
+
+<div class="shell">
+  <nav class="toc" aria-label="Indice della lezione">
+    <details id="toc-details" open>
+      <summary>Indice</summary>
+      <ol>
+<li><a href="#in-breve"><span class="n">→</span><span>In breve</span></a></li>
+<li><a href="#lab10-intervalli-e-coppie-di-array-lun-14-12"><span class="n">§1</span><span>Lab10 · Intervalli e coppie di array (lun 14/12)</span></a></li>
+<li><a href="#lab10-ricorsione-dicotomica-e-non-lineare"><span class="n">§2</span><span>Lab10 · Ricorsione dicotomica e non lineare</span></a></li>
+<li><a href="#esame"><span class="n">§3</span><span>Verso l&#39;esame</span></a></li>
+<li><a href="#domande"><span class="n">§4</span><span>Domande di ripasso</span></a></li>
+<li><a href="#quiz"><span class="n">§5</span><span>Quiz d&#39;esame</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main id="contenuto" class="foglio">
+    <header>
+<!-- VICINE:INIZIO (generato da strumenti/genera_materie.py) -->
+<nav class="vicine" aria-label="Riassunti vicini">
+  <a class="vicina prec" href="riassunto_settimana_11.html" rel="prev" title="Settimana 11: ricorsione in laboratorio e correttezza"><span class="dir">← Riassunto precedente</span><span class="vt">Settimana 11: ricorsione in laboratorio e correttezza</span></a>
+</nav>
+<!-- VICINE:FINE -->
+      <nav class="crumbs" aria-label="Percorso"><a href="../../index.html">Appunti</a> › <a href="index.html">Programmazione I</a> › Riassunto settimanale</nav>
+      <p class="eyebrow">Riassunto settimanale · Programmazione I · Canale B · 14/12 – 18/12/2026</p>
+      <h1>Settimana 12: ricorsione con intervalli e ricorsione dicotomica</h1>
+      <p class="lede">La settimana del secondo laboratorio sulla ricorsione. Fin qui ogni chiamata toglieva un elemento; da qui in poi può toglierne metà. È il passo che separa una funzione che fa un milione di chiamate da una che ne fa venti.</p>
+      <dl class="meta"><div><dt>Lezioni</dt><dd><a href="Lab10_ricorsione_2.html">Lab10</a> lun 14/12 (turno B2)</dd></div><div><dt>Tempo di ripasso</dt><dd>35 minuti</dd></div></dl>
+      <ul class="legend" aria-label="Legenda dei riquadri">
+        <li class="l-def"><i></i>Definizione o risultato da sapere</li>
+        <li class="l-trap"><i></i>Trappola / errore tipico</li>
+        <li class="l-exam"><i></i>Conta all'esame</li>
+        <li class="l-extra"><i></i>Oltre le slide</li>
+        <li class="l-ricorda"><i></i>Da ricordare</li>
+      </ul>
+    </header>
+
+<section class="tldr" id="in-breve" aria-labelledby="tldr-title" style="--h:580px">
+<h2 id="tldr-title">La settimana in 6 punti</h2>
+<ul>
+<li>Una funzione ricorsiva su un array può lavorare su un <strong>intervallo semiaperto</strong> <code>[left, right)</code>: <code>left</code> compreso, <code>right</code> escluso. Il caso base è l&#39;intervallo vuoto, <code>left &gt;= right</code>.</li>
+<li>Sull&#39;intervallo vuoto si restituisce il valore che non cambia il risultato: 0 per una somma o un conteggio, <code>true</code> per «tutti», <code>false</code> per «esiste», <code>INT_MAX</code> per un minimo.</li>
+<li>Con <strong>due array</strong> si decide prima se fermarsi alla lunghezza minima o arrivare alla massima. Nel secondo caso il passo ha tre casi, e l&#39;indice si controlla prima di leggere.</li>
+<li>La <strong>ricorsione dicotomica</strong> dimezza l&#39;intervallo. La ricerca binaria tiene una metà sola e vuole un array ordinato.</li>
+<li>Su una <strong>matrice</strong> servono due funzioni ricorsive: una sulle righe, che chiama l&#39;altra sugli elementi di ogni riga.</li>
+<li>Una ricorsione <strong>non lineare</strong> fa più chiamate per volta: le chiamate formano un albero e crescono in fretta.</li>
+</ul>
+</section>
+
+<div class="box neutro"><p class="box-label"><span>Nota · Le lezioni della settimana</span></p><p>Il laboratorio 10 è di lunedì 14/12 per il turno B2; il turno B1 è indietro di una settimana per la festa dell&#39;8/12 e dal calendario lo recupera martedì 22/12. Nel calendario ci sono anche due ore di teoria, martedì 15 e mercoledì 16/12: sul Moodle del corso c&#39;è la registrazione di martedì 15, ma nella sezione della settimana non ci sono slide nuove, e che cosa è stato fatto non lo so. Sul Moodle è comparsa una sezione «Preparazione all&#39;Esame» con cinque gruppi di esercizi: iterativi, ricorsivi, heap, modello della memoria, invarianti.</p>
+</div>
+
+
+<section id="lab10-intervalli-e-coppie-di-array-lun-14-12" aria-labelledby="h-lab10-intervalli-e-coppie-di-array-lun-14-12" style="--h:1660px">
+<div class="sec-head"><span class="sec-num">§1</span><h2 id="h-lab10-intervalli-e-coppie-di-array-lun-14-12">Lab10 · Intervalli e coppie di array (lun 14/12)</h2></div>
+<p>La ricorsione del Lab09 usava un indice che sale; qui lo stesso lavoro si fa con un intervallo che si accorcia.</p>
+<p><strong>L&#39;intervallo semiaperto.</strong> <code>[left, right)</code> ha <code>right - left</code> elementi. Si può accorciare da sinistra, lavorando su <code>a[left]</code>, o da destra, lavorando su <code>a[right - 1]</code>.</p>
+<pre class="code" data-lingua="c"><code><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="cm">// somma degli elementi di a[] nell'intervallo [left, right)</span>
+<span class="kw">int</span> sommaR(<span class="kw">const</span> <span class="kw">int</span> a[], <span class="kw">const</span> <span class="kw">size_t</span> left, <span class="kw">const</span> <span class="kw">size_t</span> right) {
+    <span class="kw">if</span> (left &gt;= right)
+        <span class="kw">return</span> 0;                               <span class="cm">// intervallo vuoto</span>
+    <span class="kw">else</span>
+        <span class="kw">return</span> a[left] + sommaR(a, left + 1, right);
+}
+
+<span class="kw">int</span> somma(<span class="kw">const</span> <span class="kw">size_t</span> aLen, <span class="kw">const</span> <span class="kw">int</span> a[]) {   <span class="cm">// involucro</span>
+    <span class="kw">return</span> sommaR(a, 0, aLen);
+}</code></pre>
+<p>Sull&#39;array <code>{3, 1, 4, 1, 5}</code>, <code>sommaR(a, 1, 4)</code> somma le posizioni 1, 2 e 3: il risultato è 6.</p>
+<p>Cambiando due cose si ottengono le altre funzioni del laboratorio:</p>
+<div class="table-wrap"><table><thead><tr><th>Domanda</th><th>Intervallo vuoto</th><th>Nel passo</th></tr></thead><tbody><tr><td>somma, conteggio</td><td>0</td><td>elemento più chiamata</td></tr>
+<tr><td>minimo</td><td><code>INT_MAX</code></td><td>il minore tra elemento e chiamata</td></tr>
+<tr><td>«esiste»</td><td><code>false</code></td><td>test sull&#39;elemento, oppure la chiamata</td></tr>
+<tr><td>«tutti»</td><td><code>true</code></td><td>test sull&#39;elemento, e la chiamata</td></tr></tbody></table></div>
+<p><strong>Due array insieme.</strong> Fino alla <strong>lunghezza minima</strong> l&#39;involucro calcola il minimo delle due lunghezze e la ricorsiva vede solo coppie complete. Fino alla <strong>lunghezza massima</strong> il caso base è «finiti tutti e due», e il passo distingue tre casi:</p>
+<pre class="code" data-lingua="c"><code><span class="kw">int</span> max(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> (a &gt; b) ? a : b;
+}
+
+<span class="cm">// somma, posizione per posizione, del più grande dei due elementi</span>
+<span class="kw">int</span> max_sumR(<span class="kw">const</span> <span class="kw">size_t</span> aLen, <span class="kw">const</span> <span class="kw">int</span> a[],
+             <span class="kw">const</span> <span class="kw">size_t</span> bLen, <span class="kw">const</span> <span class="kw">int</span> b[], <span class="kw">const</span> <span class="kw">size_t</span> i) {
+    <span class="kw">if</span> (i &gt;= aLen &amp;&amp; i &gt;= bLen)
+        <span class="kw">return</span> 0;
+    <span class="kw">else</span> <span class="kw">if</span> (i &gt;= bLen)                 <span class="cm">// resta solo a[]</span>
+        <span class="kw">return</span> a[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    <span class="kw">else</span> <span class="kw">if</span> (i &gt;= aLen)                 <span class="cm">// resta solo b[]</span>
+        <span class="kw">return</span> b[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    <span class="kw">else</span>
+        <span class="kw">return</span> max(a[i], b[i]) + max_sumR(aLen, a, bLen, b, i + 1);
+}</code></pre>
+<p>Con <code>a = {1, 8}</code> e <code>b = {6, 2, 3, 4}</code> il risultato è <span class="katex" role="math" aria-label="6 + 8 + 3 + 4 = 21"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">21</span></span></span></span>.</p>
+<div class="prova"><p class="box-label">Prova tu</p><div class="qa-list qa-prova"><details class="qa"><summary><span>Che cosa restituisce sull&#39;intervallo vuoto una funzione che conta i multipli di 5? E una che risponde a «tutti gli elementi sono positivi»?</span></summary><div class="ans"><p>La prima 0: non c&#39;è niente da contare. La seconda <code>true</code>: nessun elemento smentisce la frase.</p>
+</div></details></div></div>
+<div class="box ricorda"><p class="box-label"><span>Da ricordare</span></p><ul>
+<li><code>[left, right)</code>: caso base <code>left &gt;= right</code>, involucro su <code>[0, aLen)</code>.</li>
+<li>L&#39;ultimo elemento dell&#39;intervallo è <code>a[right - 1]</code>.</li>
+<li>Due array fino alla lunghezza massima: tre casi, e prima il controllo sull&#39;indice.</li>
+</ul>
+</div>
+</section>
+
+<section id="lab10-ricorsione-dicotomica-e-non-lineare" aria-labelledby="h-lab10-ricorsione-dicotomica-e-non-lineare" style="--h:2150px">
+<div class="sec-head"><span class="sec-num">§2</span><h2 id="h-lab10-ricorsione-dicotomica-e-non-lineare">Lab10 · Ricorsione dicotomica e non lineare</h2></div>
+<p>Dimezzare l&#39;intervallo invece di accorciarlo di uno cambia il numero delle chiamate: da tante quanti gli elementi a tante quante le volte che si può dimezzare.</p>
+<p><strong>Ricerca binaria ricorsiva.</strong> In un array ordinato si guarda l&#39;elemento di mezzo e si tiene la metà dove il valore può stare.</p>
+<pre class="code" data-lingua="c"><code><span class="kw">bool</span> ricerca_binaria(<span class="kw">const</span> <span class="kw">int</span> a[], <span class="kw">const</span> <span class="kw">int</span> val, <span class="kw">size_t</span> *pIndice,
+                     <span class="kw">const</span> <span class="kw">size_t</span> left, <span class="kw">const</span> <span class="kw">size_t</span> right) {
+    <span class="kw">if</span> (left &gt;= right)
+        <span class="kw">return</span> <span class="kw">false</span>;                       <span class="cm">// intervallo vuoto: non c'è</span>
+    <span class="kw">else</span> {
+        <span class="kw">const</span> <span class="kw">size_t</span> mid = left + (right - left) / 2;
+        <span class="kw">if</span> (a[mid] == val) {
+            *pIndice = mid;
+            <span class="kw">return</span> <span class="kw">true</span>;
+        }
+        <span class="kw">else</span> <span class="kw">if</span> (a[mid] &lt; val)
+            <span class="kw">return</span> ricerca_binaria(a, val, pIndice, mid + 1, right);
+        <span class="kw">else</span>
+            <span class="kw">return</span> ricerca_binaria(a, val, pIndice, left, mid);
+    }
+}</code></pre>
+<p>Sull&#39;array <code>{2, 3, 5, 7, 11, 13, 17, 19}</code> la ricerca di 13 fa tre chiamate:</p>
+<div class="table-wrap"><table><thead><tr><th>Chiamata</th><th>Intervallo</th><th><code>mid</code></th><th><code>a[mid]</code></th><th>Mossa</th></tr></thead><tbody><tr><td>1</td><td><code>[0, 8)</code></td><td>4</td><td>11</td><td>minore di 13: metà destra</td></tr>
+<tr><td>2</td><td><code>[5, 8)</code></td><td>6</td><td>17</td><td>maggiore di 13: metà sinistra</td></tr>
+<tr><td>3</td><td><code>[5, 6)</code></td><td>5</td><td>13</td><td>trovato</td></tr></tbody></table></div>
+<p>A destra si riparte da <code>mid + 1</code>: con <code>mid</code> la ricorsione può non finire.</p>
+<p><strong>Somma di due.</strong> In un array ordinato, per trovare due elementi con una somma data si guardano i due estremi: se la somma è troppo piccola si toglie il primo, se è troppo grande l&#39;ultimo. Sull&#39;array <code>{1, 2, 4, 7, 11}</code> con somma 9: <span class="katex" role="math" aria-label="1 + 11 = 12"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> è troppo, <span class="katex" role="math" aria-label="1 + 7 = 8"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> è poco, <span class="katex" role="math" aria-label="2 + 7 = 9"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span> va bene, con gli indici 1 e 3.</p>
+<p><strong>Radice quadrata.</strong> Lo stesso dimezzamento su un intervallo di numeri reali: se il quadrato del punto di mezzo supera <code>n</code> si tiene la metà sinistra, altrimenti la destra. Ci si ferma quando l&#39;intervallo è più stretto di una soglia.</p>
+<p><strong>Matrici.</strong> Una funzione ricorsiva scorre le righe; per ogni riga ne chiama un&#39;altra, che scorre gli elementi. Per la seconda la riga <code>mat[i]</code> è un array lungo <code>cols</code>.</p>
+<p><strong>Ricorsione non lineare.</strong> <code>fibonacci(n)</code> chiama se stessa due volte: le chiamate formano un albero.</p>
+<figure class="grafico" id="grafico-1"><div class="g-quadro" style="aspect-ratio:560/340"><svg viewBox="0 0 560 340" role="img" aria-label="Le chiamate di fib(4): ogni chiamata ne fa due, tranne i casi base in basso. Sono 9 in tutto, e fib(2) viene calcolata due volte" preserveAspectRatio="none"><defs><marker id="g-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta"/></marker><marker id="g-freccia-1-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-base"/></marker><marker id="g-freccia-1-accento" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-accento"/></marker><marker id="g-freccia-1-blu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-blu"/></marker><marker id="g-freccia-1-ambra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-ambra"/></marker><marker id="g-freccia-1-rosa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-rosa"/></marker><marker id="g-freccia-1-viola" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-viola"/></marker><marker id="g-freccia-1-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-verde"/></marker><marker id="g-freccia-1-grigio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="g-punta-freccia g-grigio"/></marker></defs><path class="g-linea g-grigio" d="M261.33 48.57L177.33 97.14"/><path class="g-linea g-grigio" d="M298.67 48.57L401.33 97.14"/><path class="g-linea g-grigio" d="M140 129.52L98 178.1"/><path class="g-linea g-grigio" d="M177.33 129.52L214.67 178.1"/><path class="g-linea g-grigio" d="M406 129.52L382.67 178.1"/><path class="g-linea g-grigio" d="M438.67 129.52L476 178.1"/><path class="g-linea g-grigio" d="M74.67 210.48L51.33 259.05"/><path class="g-linea g-grigio" d="M98 210.48L126 259.05"/></svg><span class="g-et g-c g-testo g-accento" style="left:50.00%;top:9.52%">fib(4)</span><span class="g-et g-c g-testo g-blu" style="left:28.33%;top:33.33%">fib(3)</span><span class="g-et g-c g-testo g-blu" style="left:75.00%;top:33.33%">fib(2)</span><span class="g-et g-c g-testo g-blu" style="left:15.00%;top:57.14%">fib(2)</span><span class="g-et g-c g-testo g-grigio" style="left:40.83%;top:57.14%">fib(1)</span><span class="g-et g-c g-testo g-grigio" style="left:66.67%;top:57.14%">fib(1)</span><span class="g-et g-c g-testo g-grigio" style="left:86.67%;top:57.14%">fib(0)</span><span class="g-et g-c g-testo g-grigio" style="left:7.50%;top:80.95%">fib(1)</span><span class="g-et g-c g-testo g-grigio" style="left:24.17%;top:80.95%">fib(0)</span></div><figcaption>Le chiamate di fib(4): ogni chiamata ne fa due, tranne i casi base in basso. Sono 9 in tutto, e fib(2) viene calcolata due volte</figcaption></figure>
+<p>Per <code>fib(5)</code> le chiamate sono 15, per <code>fib(6)</code> sono 25. Il programma che stampa le permutazioni di una stringa fa ancora di più: 65 chiamate per quattro caratteri. Usa un ciclo dentro la funzione ricorsiva, che all&#39;esame non è ammesso.</p>
+<div class="prova"><p class="box-label">Prova tu</p><div class="qa-list qa-prova"><details class="qa"><summary><span>Sull&#39;array <code>{2, 3, 5, 7, 11, 13, 17, 19}</code>, quante chiamate fa <code>ricerca_binaria</code> cercando 4, che non c&#39;è?</span></summary><div class="ans"><p>Quattro: <code>[0, 8)</code> con 11, <code>[0, 4)</code> con 5, <code>[0, 2)</code> con 3, che è minore di 4, e infine <code>[2, 2)</code>, vuoto.</p>
+</div></details></div></div>
+<div class="box ricorda"><p class="box-label"><span>Da ricordare</span></p><ul>
+<li>Ricerca binaria: array ordinato, casi base «vuoto» e «trovato», metà <code>[mid + 1, right)</code> oppure <code>[left, mid)</code>.</li>
+<li>Somma di due: i due estremi, e si toglie quello che non può servire.</li>
+<li>Ricorsione non lineare: più chiamate per volta, un albero.</li>
+</ul>
+</div>
+</section>
+
+<section id="esame" aria-labelledby="h-esame" style="--h:400px">
+<div class="sec-head"><span class="sec-num">§3</span><h2 id="h-esame">Verso l&#39;esame</h2><span class="slides">esame</span></div>
+<ul>
+<li><strong>Esercizio ricorsivo al PC</strong>: involucro <code>e2</code> e funzione <code>e2R</code>, senza cicli. Il testo dice il tipo di ricorsione: con indice, con intervallo o dicotomica.</li>
+<li><strong>Dicotomica su un array non ordinato</strong>: si ricorre su <strong>tutte e due</strong> le metà e si combinano i risultati, come nel pre-esame 2023/24 della <a href="11A_ricerca_binaria.html">11A</a>. In quel caso le metà sono <code>[left, mid)</code> e <code>[mid, right)</code>, senza saltare <code>mid</code>.</li>
+<li><strong>Un risultato in più</strong> si restituisce attraverso un puntatore, come <code>*pIndice</code>.</li>
+<li>Prova sempre l&#39;array vuoto e quello con un elemento: sono i casi in cui i casi base sbagliati si vedono.</li>
+</ul>
+</section>
+
+<section id="domande" aria-labelledby="h-domande" style="--h:610px">
+<div class="sec-head"><span class="sec-num">§4</span><h2 id="h-domande">Domande di ripasso</h2><span class="slides">autoverifica</span></div>
+<div class="toolbar"><p>Rispondi a voce alta o per iscritto, poi apri la risposta.</p><button type="button" class="btn qa-toggle">Mostra tutte le risposte</button></div>
+<div class="qa-list"><details class="qa"><summary><span>Quanti elementi ha l&#39;intervallo <code>[left, right)</code>, e quando è vuoto?</span></summary><div class="ans"><p>Ne ha <code>right - left</code>. È vuoto quando <code>left</code> e <code>right</code> coincidono.</p>
+</div></details>
+<details class="qa"><summary><span>Che cosa restituisce sull&#39;intervallo vuoto una funzione «esiste»? E una «tutti»?</span></summary><div class="ans"><p><code>false</code> la prima, <code>true</code> la seconda.</p>
+</div></details>
+<details class="qa"><summary><span>Come si scorrono due array fino alla lunghezza massima?</span></summary><div class="ans"><p>Caso base quando sono finiti tutti e due; nel passo tre casi: finito il secondo, finito il primo, coppia presente.</p>
+</div></details>
+<details class="qa"><summary><span>Perché nella ricerca binaria la metà destra parte da <code>mid + 1</code>?</span></summary><div class="ans"><p>Perché l&#39;elemento di mezzo è già stato guardato, e con <code>mid</code> un intervallo di un elemento non si accorcerebbe mai.</p>
+</div></details>
+<details class="qa"><summary><span>Come si trova una coppia con una somma data in un array ordinato?</span></summary><div class="ans"><p>Si guardano i due estremi: somma troppo piccola, via il primo; troppo grande, via l&#39;ultimo.</p>
+</div></details>
+<details class="qa"><summary><span>Che cos&#39;è una ricorsione non lineare?</span></summary><div class="ans"><p>Una ricorsione in cui una chiamata ne fa più di una: le chiamate formano un albero.</p>
+</div></details></div>
+</section>
+
+<section id="quiz" aria-labelledby="h-quiz" style="--h:2000px">
+<div class="sec-head"><span class="sec-num">§5</span><h2 id="h-quiz">Quiz d&#39;esame</h2><span class="slides">come all'esame</span></div>
+<p>L&#39;esame di Programmazione I ha esercizi al PC. Queste domande sono <strong>sul modello</strong> degli esercizi del laboratorio 10, con il codice di questo riassunto: l&#39;ho compilato con gcc 16.1 e <code>-Wall -Werror</code> ed eseguito, e i numeri sono quelli stampati dal programma. I testi degli esercizi «Preparazione all&#39;Esame» del Moodle chiedono il login e non li ho.</p>
+<div class="quiz" id="quiz-1"><ol class="q-lista"><li class="q" data-tipo="numerica"><div class="q-testo">Con la funzione <code>sommaR</code> di questo riassunto e l&#39;array <code>{3, 1, 4, 1, 5}</code>, quanto vale <code>sommaR(a, 1, 4)</code>?</div><div class="q-numero"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="La tua risposta" aria-label="Risposta numerica" data-valore="6" data-toll="1e-9"><span class="q-giusto" hidden>6</span></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>L&#39;intervallo <code>[1, 4)</code> comprende le posizioni 1, 2 e 3: <span class="katex" role="math" aria-label="1 + 4 + 1 = 6"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>. La posizione 4 è esclusa.</div></li>
+<li class="q" data-tipo="singola"><div class="q-testo">Una funzione ricorsiva con l&#39;intervallo risponde a «esiste un elemento negativo?». Qual è la riga giusta per il caso base?</div><div class="q-opzioni"><label class="opz"><input type="radio" name="q1-1" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo"><code>if (left &gt;= right) return true;</code></span></label><label class="opz"><input type="radio" name="q1-1" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo"><code>if (a[left] &lt; 0) return false;</code></span></label><label class="opz"><input type="radio" name="q1-1" data-ok="1"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo"><code>if (left &gt;= right) return false;</code></span></label><label class="opz"><input type="radio" name="q1-1" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo"><code>if (left == 0) return false;</code></span></label><label class="opz"><input type="radio" name="q1-1" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo"><code>if (left &gt; right) return a[left] &lt; 0;</code></span></label></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>In un intervallo vuoto non c&#39;è nessun elemento, quindi nemmeno uno negativo. La più insidiosa è quella con <code>true</code>: ogni catena di chiamate finisce sull&#39;intervallo vuoto, e la funzione risponderebbe sempre <code>true</code>.</div></li>
+<li class="q" data-tipo="numerica"><div class="q-testo">Con <code>max_sumR</code> di questo riassunto, <code>a = {1, 8}</code> e <code>b = {6, 2, 3, 4}</code>, quanto vale <code>max_sumR(2, a, 4, b, 0)</code>?</div><div class="q-numero"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="La tua risposta" aria-label="Risposta numerica" data-valore="21" data-toll="1e-9"><span class="q-giusto" hidden>21</span></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>Posizione 0: il più grande tra 1 e 6 è 6. Posizione 1: tra 8 e 2 è 8. Posizioni 2 e 3: resta solo <code>b</code>, con 3 e 4. <span class="katex" role="math" aria-label="6 + 8 + 3 + 4 = 21"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">21</span></span></span></span>.</div></li>
+<li class="q" data-tipo="singola"><div class="q-testo">Sull&#39;array ordinato <code>{2, 3, 5, 7, 11, 13, 17, 19}</code>, quante chiamate fa <code>ricerca_binaria</code> di questo riassunto cercando 4 nell&#39;intervallo <code>[0, 8)</code>?</div><div class="q-opzioni"><label class="opz"><input type="radio" name="q1-3" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">1</span></label><label class="opz"><input type="radio" name="q1-3" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">8</span></label><label class="opz"><input type="radio" name="q1-3" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">3</span></label><label class="opz"><input type="radio" name="q1-3" data-ok="1"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">4</span></label><label class="opz"><input type="radio" name="q1-3" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">2</span></label></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>Guarda 11, poi 5, poi 3, e la quarta chiamata trova l&#39;intervallo vuoto. La più insidiosa è 3: sono gli elementi guardati, ma serve una chiamata in più per accorgersi che l&#39;intervallo è finito.</div></li>
+<li class="q" data-tipo="singola"><div class="q-testo">Sull&#39;array ordinato <code>{1, 2, 4, 7, 11}</code> si cercano due elementi con somma 9 guardando i due estremi dell&#39;intervallo. Quali indici vengono trovati?</div><div class="q-opzioni"><label class="opz"><input type="radio" name="q1-4" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">2 e 3</span></label><label class="opz"><input type="radio" name="q1-4" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">nessuno: la coppia non esiste</span></label><label class="opz"><input type="radio" name="q1-4" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">0 e 3</span></label><label class="opz"><input type="radio" name="q1-4" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">0 e 4</span></label><label class="opz"><input type="radio" name="q1-4" data-ok="1"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">1 e 3</span></label></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden><span class="katex" role="math" aria-label="1 + 11 = 12"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> è troppo grande: via 11. <span class="katex" role="math" aria-label="1 + 7 = 8"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> è troppo piccola: via 1. <span class="katex" role="math" aria-label="2 + 7 = 9"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span>: gli elementi sono nelle posizioni 1 e 3. La più insidiosa è «0 e 3»: sono gli estremi della seconda chiamata, che sommano 8.</div></li>
+<li class="q" data-tipo="numerica"><div class="q-testo">Quante chiamate fa in tutto <code>fibonacci(5)</code>, contando la prima, con la definizione ricorsiva che chiama <code>fibonacci(n - 1)</code> e <code>fibonacci(n - 2)</code> e ha come casi base <code>n &lt;= 1</code>?</div><div class="q-numero"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="La tua risposta" aria-label="Risposta numerica" data-valore="15" data-toll="1e-9"><span class="q-giusto" hidden>15</span></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>Le chiamate di <code>fibonacci(n)</code> sono una, più quelle di <code>n - 1</code>, più quelle di <code>n - 2</code>: 1 e 1 per i casi base, poi 3, 5, 9 e 15.</div></li>
+<li class="q" data-tipo="singola"><div class="q-testo">Quale di queste cose NON è ammessa in una funzione ricorsiva all&#39;esame?</div><div class="q-opzioni"><label class="opz"><input type="radio" name="q1-6" data-ok="1"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">un ciclo <code>for</code> dentro la funzione</span></label><label class="opz"><input type="radio" name="q1-6" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">due <code>return</code>, una nel caso base e una nel passo</span></label><label class="opz"><input type="radio" name="q1-6" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">un parametro puntatore per restituire un secondo risultato</span></label><label class="opz"><input type="radio" name="q1-6" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">una chiamata a un&#39;altra funzione ricorsiva</span></label><label class="opz"><input type="radio" name="q1-6" data-ok="0"><span class="opz-segno" aria-hidden="true"></span><span class="opz-testo">una funzione involucro che la chiama</span></label></div><div class="q-azioni"><button type="button" class="btn q-verifica">Verifica</button><span class="q-esito" aria-live="polite"></span></div><div class="q-spiega" hidden>Le regole d&#39;esame vietano i cicli nelle funzioni ricorsive. La più insidiosa è «due <code>return</code>»: la regola della <code>return</code> unica vale per le funzioni iterative, e nelle slide le funzioni ricorsive ne hanno una per ramo.</div></li></ol></div>
+</section>
+
+    <footer class="sources">
+      <h2>Fonti e note</h2>
+<ul>
+<li>Gli appunti del laboratorio <a href="Lab10_ricorsione_2.html">Lab10</a>, scritti sulle slide «Ricorsione (parte 2)» e sul codice di partenza del laboratorio del canale B di Programmazione I (A.A. 2026/27).</li>
+<li>Date e avvisi dal Moodle del corso e dal calendario ufficiale del canale B.</li>
+<li>Il codice è mio, compilato con gcc 16.1 (<code>-Wall -Werror</code>) ed eseguito: risultati e numero di chiamate sono quelli stampati dal programma.</li>
+</ul>
+
+      <p class="box trap avvertenza"><strong>Avvertenze.</strong> Appunti non ufficiali, rielaborati dalle slide della lezione; le informazioni su corso ed esami vengono da ricerche su fonti pubbliche. Possono contenere errori. <strong>Non mi assumo alcuna responsabilità, per niente.</strong> Chiunque può leggerli e usarli, a proprio rischio. Vengono aggiornati lezione per lezione, niente di più. Non è materiale ufficiale: fanno fede solo il materiale dei docenti, Moodle e il sito del corso di laurea. <a href="https://github.com/giftednko/unito-informatica/blob/main/AVVERTENZE.md" target="_blank" rel="noopener">Testo completo delle avvertenze</a>.</p>
+      <p>Appunti di giftednko (Telegram <a href="https://t.me/rapsodico" target="_blank" rel="noopener">@rapsodico</a>), licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · sorgente su <a href="https://github.com/giftednko/unito-informatica" target="_blank" rel="noopener">GitHub</a>. Le citazioni dalle slide restano dei rispettivi autori.</p>
+    </footer>
+  </main>
+</div>
+<!-- PIEDE:INIZIO (generato da strumenti/genera_materie.py) -->
+<footer class="piede">
+  <div class="piede-in">
+    <div>
+      <h2>Appunti di Informatica</h2>
+      <p>Appunti del primo anno di Informatica all'Università di Torino, A.A. 2026/27, per i canali A, B e C. Possono contenere errori; non mi assumo alcuna responsabilità: leggi le <a href="https://github.com/giftednko/unito-informatica/blob/main/AVVERTENZE.md">avvertenze</a>.</p>
+      <p>Le citazioni dalle slide restano dei rispettivi autori. Per date, regole e scadenze fanno fede solo Moodle, il sito del corso di laurea ed Esse3.</p>
+    </div>
+    <div>
+      <h2>Il sito</h2>
+      <ul>
+        <li><a href="../../index.html#corsi">Corsi del primo anno</a></li>
+        <li><a href="https://github.com/giftednko/unito-informatica/blob/main/contesto_ai/unito_informatica.md">Informazioni generali</a></li>
+        <li><a href="https://github.com/giftednko/unito-informatica/tree/main/contesto_ai">Contesto per le AI</a></li>
+        <li><a href="https://giftednko.github.io/unito-ofa-matematica/">Guida all'OFA di matematica</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Progetto</h2>
+      <ul>
+        <li><a href="https://github.com/giftednko/unito-informatica">Sorgente su GitHub</a></li>
+        <li><a href="https://t.me/rapsodico">Telegram @rapsodico</a></li>
+        <li><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it">Licenza CC BY-NC-SA 4.0</a></li>
+      </ul>
+    </div>
+    <div class="piede-fondo"><span>Appunti di giftednko · CC BY-NC-SA 4.0 · non è un sito dell'Università di Torino</span><button type="button" class="interruttore" id="interruttore-moto" aria-pressed="false"><span class="pista" aria-hidden="true"></span>Animazioni</button></div>
+  </div>
+</footer>
+<script src="../../assets/js/appunti.js" defer></script>
+<script src="../../assets/js/studio.js" defer></script>
+<!-- PIEDE:FINE -->
+<script src="../../assets/js/lezione.js" defer></script>
+</body>
+</html>
