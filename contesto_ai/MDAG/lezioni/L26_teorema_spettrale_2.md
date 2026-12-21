@@ -3,6 +3,7 @@ corso: MDAG
 modulo: AG
 lezione: L26
 titolo: Teorema spettrale II
+data: 2026-12-15
 docenti: Reto Buzano e Marco Radeschi
 sopratitolo: Parte 2 (modB) · Algebra lineare e Geometria · Canali A, B e C · Lezione L26
 descrizione: >-
@@ -36,7 +37,7 @@ genera_html: true
 - Applicazione: la **PCA**, che cerca le direzioni in cui un insieme di dati varia di più.
 
 > [!CANALI]
-> Le dispense di Algebra lineare e Geometria sono le stesse per i canali A, B e C (Buzano insegna nei canali A e B, Radeschi nei canali B e C), quindi questi appunti valgono per tutti e tre. Cambiano solo i giorni delle lezioni: gli avvisi sono sulla pagina Moodle del corso (MDAG2, [id 3831](https://informatica.i-learn.unito.it/course/view.php?id=3831)). Esame e quiz sono comuni.
+> Algebra lineare e Geometria ha **le stesse dispense e la stessa prova** nei canali A, B e C: questi appunti valgono per tutti e tre. Nel canale B è la lezione di martedì 15/12/2026, dalle 9 alle 11, con Reto Buzano e Marco Radeschi (dal calendario ufficiale del canale B). Le dispense hanno una lezione per incontro, e questa è la lezione 26, l'ultima: le ore di modB che restano (16, 17 e 22/12, poi gennaio) sono per esercizi e ripasso. Gli avvisi sono sulla pagina Moodle del corso (MDAG2, [id 3831](https://informatica.i-learn.unito.it/course/view.php?id=3831)).
 
 ## Il problema: autovettori perpendicolari (p. 134)
 
@@ -51,8 +52,10 @@ Le direzioni in cui la macchina allunga senza girare sono le rette degli **autov
 titolo: La macchina simmetrica $S$ tira lungo due rette perpendicolari: allunga di 3 la retta di $(1, 1)$ e lascia ferma quella di $(1, -1)$
 x: -3.5 3.5
 y: -3 3.5
-retta: 0 0 1 1 | accento | tratteggio | $V_3$ | ne
-retta: 0 0 1 -1 | viola | tratteggio | $V_1$ | se
+retta: 0 0 1 1 | accento | tratteggio
+retta: 0 0 1 -1 | viola | tratteggio
+testo: -2.2 -2.7 | accento | $V_3$
+testo: -2.6 2 | viola | $V_1$
 vettore: 3 3 | accento | sottile | $S(1, 1) = (3, 3)$ | so
 vettore: 1 1 | accento | spesso | $(1, 1)$ | no
 vettore: 1 -1 | viola | spesso | $(1, -1)$ | e
@@ -62,8 +65,10 @@ vettore: 1 -1 | viola | spesso | $(1, -1)$ | e
 titolo: Le due rette di autovettori di $B = \begin{pmatrix} 3 & 1 \\ 0 & 1 \end{pmatrix}$ non sono perpendicolari: formano un angolo di circa $63{,}4^\circ$
 x: -2.5 2.5
 y: -2.2 2.6
-retta: -2 0 2 0 | accento | spesso | $V_3$ | ne
-retta: -1 2 1 -2 | viola | spesso | $V_1$ | e
+retta: -2 0 2 0 | accento | spesso
+retta: -1 2 1 -2 | viola | spesso
+testo: -1.9 -0.35 | accento | $V_3$
+testo: 1.3 -1.8 | viola | $V_1$
 vettore: 0 0 1 0 | accento | $(1, 0)$ | se
 vettore: 0 0 -1 2 | viola | $(-1, 2)$ | o
 arco: 0 0 0.6 2.0344 pi | ambra | $63{,}4^\circ$
@@ -314,7 +319,7 @@ y: -3 3
 retta: -2 -2 2 2 | accento | tratteggio | sottile
 retta: -2 2 2 -2 | viola | tratteggio | sottile
 punto: 2 2 | ambra | $(2, 2)$ | se
-punto: -2 -2 | ambra | $(-2, -2)$ | no
+punto: -2 -2 | ambra | $(-2, -2)$ | ne
 punto: 1 -1 | ambra | $(1, -1)$ | se
 punto: -1 1 | ambra | $(-1, 1)$ | no
 vettore: 0 0 1.4 1.4 | accento | spesso | $u_1$ | no

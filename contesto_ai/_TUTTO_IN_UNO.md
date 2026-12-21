@@ -507,6 +507,7 @@ Scheda completa del corso: `corso.md`. Esercizi d'esame tipo: `esercizi_esame.md
 | 11A | 04/12/2026 (recupero dell'11/11) | Ricerca binaria | `lezioni/11A_ricerca_binaria.md` · HTML: `appunti/PROG1/11A_ricerca_binaria.html` | costo della ricerca lineare, che cosa si scarta in un array ordinato, predicato `Q(i)` e punto di discontinuità `k` (primo indice con `a[k] >= key`, o `aLen`), intervallo `[left, right)` e invariante di separazione (`left <= k <= right`), punto medio `left + (right - left) / 2`, le due decisioni `left = m + 1` e `right = m` (con `left = m` non termina), `binarySearch` iterativa con il controllo finale, tabelle dei passi per `key = 5` e `key = 6`, costo logaritmico (3 giri per 7 elementi, 9–10 per mille, 19–20 per un milione), `lowerBoundR` con involucro e 8 test, ricorsione dicotomica del pre-esame 2023/24 (due chiamate, caso base `r - l == 1`); 4 disegni. Confrontata con la ricerca lineare su 20 000 array |
 | Lab09 | 07/12/2026 (B2); B1 probabilmente 15/12 | Laboratorio 09: ricorsione (parte 1) | `lezioni/Lab09_ricorsione_1.md` · HTML: `appunti/PROG1/Lab09_ricorsione_1.html` | ricorsione crescente e decrescente, «per ogni» ed «esiste» ricorsivi, ricorsione aritmetica (`mcd_euclideR`, `somma_dispariR`, `prodotto_multipli_in_intervalloR`, `esiste_divisore_in_intervalloR`), stringhe con `*pStr` e `pStr + 1` (`stampa_strR`, `stampa_rev_strR`, `str_ugualiR`, `conta_caratteriR`, `converti_caratteriR`, `filtra_carattere` con due puntatori, `capovolgi_str`), delezione di basi (`prefixR`), array (`array_uguali`, `indice_elem_massimo`, `copia_maggiori_di` e `filtro_intervallo` con due indici), sottoinsieme ricorsivo con lettura ricorsiva, Euclide esteso (`mcd_euclideExtR`, identità di Bézout, MCD negativo con operandi negativi), slalom sciistico; domanda del pre-esame 2023/24 sulle stringhe (`"banana"` → `"bna"`); 2 disegni. Codice iniziale e testi CodeRunner del 2025/26; lo slalom confrontato con la ricerca esaustiva su 185 000 casi. Svista delle slide aggiuntive: slide 7, manca un «non» |
 | 12A | 09/12/2026 | Correttezza | `lezioni/12A_correttezza.md` · HTML: `appunti/PROG1/12A_correttezza.html` | programma corretto e specifica, precondizioni, invarianti e postcondizioni con `assert`, notazione logica estesa (`∀`, `∃`, `Σ` su intervalli semiaperti) e sua traduzione in funzioni di supporto, `p → q` come `!p \|\| q`, precondizione di array valido, invarianti sul prefisso `[0, i)` (`sommaArray`), sentinella con due invarianti (`esisteInArray`, `ordinatoNonDecr`), postcondizione come invariante più condizione falsa, triple di Hoare (base, passo, fine); i dodici esercizi a scelta delle slide |
+| Lab10 | 14/12/2026 (B2); B1 probabilmente 22/12 | Laboratorio 10: ricorsione (parte 2) | `lezioni/Lab10_ricorsione_2.md` · HTML: `appunti/PROG1/Lab10_ricorsione_2.html` | tre modi di ricorrere su un array (indice, intervallo `[left, right)`, dicotomica), le cinque funzioni di `01_ricorsioni.c` (`ricerca_minimo`, `raddoppia_dispari`, `esiste_maggiore`, `tutti_quadrati_perfetti`, `conta_multipli`), coppie di array fino alla lunghezza minima e massima (`somma_diff`, `max_sum`, `almeno_uno_pari`), ricerca binaria ricorsiva con `*pIndice` (Lab10-Es1), somma di due con i due estremi (Lab10-Es2), radice quadrata per dimezzamenti, ricorsione su matrici con due funzioni, ricorsione non lineare (Fibonacci, 25 chiamate per `fib(6)`; permutazioni, 65 chiamate per 4 caratteri). Slide e codice di partenza 2026/27 dal Moodle; testi CodeRunner del 2025/26 |
 
 ## Fili conduttori (da ricollegare nelle prossime lezioni)
 
@@ -27122,6 +27123,828 @@ Identità di Bézout | L'uguaglianza a·x + b·y = MCD(a, b), che ha sempre solu
 
 ---
 
+<!-- FILE: contesto_ai/PROG1/lezioni/Lab10_ricorsione_2.md -->
+> File: `contesto_ai/PROG1/lezioni/Lab10_ricorsione_2.md`
+
+```yaml
+corso: PROG1
+lezione: Lab10
+titolo: "Laboratorio 10: ricorsione (parte 2)"
+data: 2026-12-14
+docenti: Elisa Marengo (turno B2) e Valerio Basile (turno B1); teoria Elvio Amparore
+sopratitolo: Canale B · Laboratorio 10 · Programmazione I
+descrizione: >-
+  Appunti del decimo laboratorio di Programmazione I (canale B, Lab10): ricorsione su array con intervalli semiaperti,
+  ricorsione su coppie di array fino alla lunghezza minima e massima, ricerca binaria ricorsiva, il problema della
+  somma di due, la radice quadrata per dimezzamenti, ricorsione su matrici e ricorsione non lineare, con tutti i
+  programmi provati.
+lede: >-
+  Il decimo laboratorio chiude la ricorsione. La prima metà è ancora la catena del Lab09, con un intervallo che si
+  restringe al posto dell'indice. La seconda cambia passo: l'intervallo si dimezza, e la ricerca binaria, la somma
+  di due e la radice quadrata diventano poche righe.
+materiale: slide
+scheda:
+  Slide: Lab10 «Ricorsione (parte 2)», laboratorio canale B · 18 pagine · due esercizi su CodeRunner
+  Laboratorio: Elisa Marengo (turno B2, lun 14/12) e Valerio Basile (turno B1) · 14–17 · laboratorio Turing
+  Tempo di studio: 3 ore, davanti a un computer
+fonte: >-
+  Slide «Ricorsione (parte 2)» (Lezione nº 10 di laboratorio) e «codice iniziale10», Programmazione I – Laboratorio,
+  canale B, A.A. 2026/27, dal Moodle del corso; per i testi dei due esercizi CodeRunner, il materiale del
+  laboratorio 2025/26
+appunti_html: appunti/PROG1/Lab10_ricorsione_2.html
+genera_html: true
+```
+
+## In breve
+
+- Su un array si ricorre in tre modi: con un **indice** su un intervallo fisso (Lab09), con un **intervallo** `[left, right)` che perde un elemento a ogni chiamata, oppure **dimezzando** l'intervallo.
+- Con l'intervallo il caso base è sempre lo stesso: `left >= right`, cioè intervallo vuoto. Il valore da restituire è quello che non cambia il risultato: 0 per una somma, `true` per «tutti», `false` per «esiste».
+- Con **due array** di lunghezza diversa si decide prima fin dove arrivare: alla lunghezza minima, dove le coppie esistono tutte, o alla massima, con tre casi nel passo.
+- La **ricerca dicotomica** butta via metà intervallo a ogni chiamata: su un milione di elementi bastano una ventina di chiamate. Funziona solo se l'array è ordinato.
+- Su una **matrice** servono due funzioni ricorsive: una scorre le righe e chiama l'altra, che scorre gli elementi di una riga.
+- Una ricorsione è **non lineare** quando una chiamata ne fa più di una: le chiamate formano un albero e crescono molto in fretta.
+
+> [!CANALI]
+> **Canale B.** È il decimo laboratorio, al laboratorio Turing, dalle 14 alle 17: turno **B2** lunedì 14/12 con **Elisa Marengo** (sul Moodle del corso c'è la registrazione di quel giorno). Il turno **B1** con **Valerio Basile** è di martedì ed è indietro di una settimana per la festa dell'8/12: dal calendario il suo Lab10 dovrebbe essere martedì 22/12. Servono il [Lab09](Lab09_ricorsione_1.html), la [10B](10B_ricorsione_array.html) e la [11A](11A_ricerca_binaria.html).
+>
+> **Canali A e C.** Le slide 2026/27 dei canali A e C non le ho viste. Negli anni scorsi i laboratori erano gli stessi nei tre canali.
+>
+> **Il materiale che ho e quello che non ho.** Ho le slide e il «codice iniziale10» di quest'anno, presi dal Moodle del corso: sei file, `01_ricorsioni.c`, `02_coppieR.c`, `05_sqrtR.c`, `06_matriciR.c`, `07_fibonacci_vis.c` e `08_permutazioni.c`. I testi dei due esercizi CodeRunner (i numeri 3 e 4) su Moodle chiedono il login: ho usato quelli del laboratorio **2025/26**, che hanno gli stessi nomi.
+>
+> Tutte le soluzioni sono mie. Tutti i programmi li ho compilati con `gcc -Wall -Werror` (gcc 16.1, Windows 11 a 64 bit) ed eseguiti: i test dei file di partenza passano tutti.
+
+## Tre modi di ricorrere su un array (slide 2–3)
+
+Le slide cominciano mettendo in fila tre modi di scrivere una funzione ricorsiva su un array.
+
+| Modo | Che cosa cambia a ogni chiamata | Caso base | Dove |
+|---|---|---|---|
+| con indice | l'indice `i`, da 0 a `len` | `i == len` | Lab09 |
+| con intervallo | `left` sale di uno, oppure `right` scende di uno | `left >= right` | qui, Es1 |
+| dicotomica | l'intervallo `[left, right)` si dimezza | intervallo vuoto o di un elemento | qui, Es3–Es5 |
+
+Un **intervallo semiaperto** `[left, right)` comprende `left` e non comprende `right`. Gli elementi sono `right - left`, e l'intervallo è vuoto quando `left` e `right` coincidono.
+
+Il primo e il secondo modo fanno lo stesso lavoro: una chiamata per elemento. Il secondo ha un vantaggio: la stessa funzione lavora su **un pezzo qualsiasi** dell'array, non solo su tutto. È quello che serve alla ricerca dicotomica, che a ogni passo lavora su un pezzo diverso.
+
+Con l'intervallo si può scegliere da che parte accorciare. Sull'array `{4, 8, 15, 16, 23, 42}` e l'intervallo `[1, 5)`:
+
+```grafico
+titolo: L'intervallo [1, 5) sull'array di sei elementi: comprende le caselle 1, 2, 3 e 4, in verde. Una chiamata può togliere la prima, passando a [2, 5), oppure l'ultima, passando a [1, 4)
+x: -0.5 6.5
+y: -1.6 2.2
+assi: no
+griglia: no
+proporzioni: libere
+poligono: 0 0 1 0 1 1 0 1 | grigio
+poligono: 1 0 2 0 2 1 1 1 | verde | tenue
+poligono: 2 0 3 0 3 1 2 1 | verde | tenue
+poligono: 3 0 4 0 4 1 3 1 | verde | tenue
+poligono: 4 0 5 0 5 1 4 1 | verde | tenue
+poligono: 5 0 6 0 6 1 5 1 | grigio
+testo: 0.5 0.5 | grigio | "4"
+testo: 1.5 0.5 | verde | "8"
+testo: 2.5 0.5 | verde | "15"
+testo: 3.5 0.5 | verde | "16"
+testo: 4.5 0.5 | verde | "23"
+testo: 5.5 0.5 | grigio | "42"
+freccia: 1 -1 1 -0.1 | ambra
+freccia: 5 -1 5 -0.1 | ambra
+testo: 1 -1.3 | ambra | "left = 1"
+testo: 5 -1.3 | ambra | "right = 5"
+testo: 3 1.6 | verde | "4 elementi"
+```
+
+- **Da sinistra**: si lavora su `a[left]` e si ricorre su `[left + 1, right)`.
+- **Da destra**: si lavora su `a[right - 1]` e si ricorre su `[left, right - 1)`. L'ultimo elemento è `a[right - 1]`, non `a[right]`.
+
+::: prova Quanti elementi ha l'intervallo `[3, 3)`? E `[0, 1)`?
+Il primo è vuoto: `right - left` vale 0. Il secondo ha un solo elemento, `a[0]`.
+:::
+
+> [!RICORDA]
+> - `[left, right)`: `left` compreso, `right` escluso, `right - left` elementi.
+> - Caso base: `left >= right`.
+> - Da sinistra si usa `a[left]`, da destra `a[right - 1]`.
+
+## Es1: cinque funzioni con l'intervallo (slide 4)
+
+Il file `01_ricorsioni.c` dichiara cinque funzioni e, per ognuna, un involucro e una ricorsiva con i parametri `left` e `right`. L'involucro fa sempre la stessa cosa: chiama la ricorsiva su tutto l'array, cioè su `[0, aLen)`.
+
+Lo schema è quello del Lab09 con l'intervallo al posto dell'indice. Per ogni funzione le scelte sono due: che cosa restituire sull'intervallo vuoto, e come combinare l'elemento con il risultato della chiamata.
+
+| Funzione | Intervallo vuoto | Passo |
+|---|---|---|
+| `ricerca_minimo` | `INT_MAX` | il minore tra l'elemento e il minimo del resto |
+| `raddoppia_dispari` | niente da fare | modifica l'elemento, poi chiama sul resto |
+| `esiste_maggiore` | `false` | test sull'elemento, oppure la chiamata |
+| `tutti_quadrati_perfetti` | `true` | test sull'elemento, e la chiamata |
+| `conta_multipli` | 0 | 1 o 0, più la chiamata |
+
+Il minimo dell'array vuoto è `INT_MAX`, il più grande `int`: lo chiede il file, ed è l'unico valore che non rovina il confronto, perché qualunque elemento è minore o uguale.
+
+```c
+#include <stdio.h>
+#include <stdbool.h>
+#include <limits.h>
+#include <math.h>
+
+int min(int a, int b) {
+    return (a < b) ? a : b;
+}
+
+int ricerca_minimoR(const int a[], const size_t left, const size_t right) {
+    if (left >= right)
+        return INT_MAX;                 // intervallo vuoto
+    else
+        return min(a[left], ricerca_minimoR(a, left + 1, right));
+}
+
+int ricerca_minimo(const size_t aLen, const int a[]) {   // involucro
+    return ricerca_minimoR(a, 0, aLen);
+}
+```
+
+Le due funzioni con i quantificatori. La seconda è scritta **da destra**, per far vedere che cambia solo l'elemento guardato:
+
+```c
+bool esiste_maggioreR(const int a[], const int val,
+                      const size_t left, const size_t right) {
+    if (left >= right)
+        return false;
+    else
+        return a[left] >= val || esiste_maggioreR(a, val, left + 1, right);
+}
+
+bool quadrato_perfetto(const int x) {
+    int r = (int) round(sqrt(x));
+    return x >= 0 && r * r == x;
+}
+
+bool tutti_quadrati_perfettiR(const int a[],
+                              const size_t left, const size_t right) {
+    if (left >= right)
+        return true;
+    else
+        return quadrato_perfetto(a[right - 1])
+               && tutti_quadrati_perfettiR(a, left, right - 1);
+}
+```
+
+`quadrato_perfetto` è una funzione di supporto mia: calcola la radice, la arrotonda e controlla che il quadrato torni. Su Linux, per usare `sqrt` e `round`, va aggiunto `-lm` in fondo al comando di compilazione.
+
+La funzione che modifica l'array non restituisce niente, e il caso base non ha istruzioni: basta un `if` senza `else`.
+
+```c
+void raddoppia_dispariR(int a[], const size_t left, const size_t right) {
+    if (left < right) {
+        if (a[left] % 2 != 0)
+            a[left] = 2 * a[left];
+        raddoppia_dispariR(a, left + 1, right);
+    }
+}
+
+size_t conta_multipliR(const int a[], const int val,
+                       const size_t left, const size_t right) {
+    if (left >= right)
+        return 0;
+    else
+        return (a[left] % val == 0 ? 1 : 0)
+               + conta_multipliR(a, val, left + 1, right);
+}
+```
+
+Con queste cinque funzioni e i loro involucri il programma stampa 40 righe `[ok]`, otto per funzione.
+
+> [!TRAPPOLA] Il testo dice «maggiori o uguali»
+> Il commento di `esiste_maggiore` chiede i valori «maggiori o uguali a val». Con `>` al posto di `>=` i test del file passano lo stesso, perché nessuna riga contiene esattamente 80. Un test che passa non dimostra che la funzione rispetta la specifica.
+
+::: prova `ricerca_minimoR(a, 2, 5)` sull'array `{4, 8, 15, 16, 23, 42}`: quante chiamate fa in tutto, e che cosa restituisce?
+Quattro chiamate: sugli intervalli `[2, 5)`, `[3, 5)`, `[4, 5)` e `[5, 5)`, che è vuoto. Restituisce 15, il minimo tra 15, 16 e 23.
+:::
+
+> [!RICORDA]
+> - L'involucro chiama la ricorsiva su `[0, aLen)`.
+> - Intervallo vuoto: il valore che non cambia il risultato.
+> - Una funzione `void` ricorsiva può avere solo l'`if` del passo.
+
+## Coppie di array: Es2 (slide 5–8)
+
+Due array `a[]` e `b[]` di lunghezza diversa si scorrono insieme, guardando gli elementi nella stessa posizione. La domanda da farsi prima di scrivere è: quando uno dei due finisce, ci si ferma o si va avanti con l'altro?
+
+```grafico
+titolo: Due array di lunghezza 5 e 3. Fino alla lunghezza minima, in verde, le coppie esistono tutte. Oltre, in ambra, esiste solo l'elemento dell'array più lungo
+x: -1.2 5.5
+y: -0.8 3.6
+assi: no
+griglia: no
+proporzioni: libere
+poligono: 0 2 1 2 1 3 0 3 | verde | tenue
+poligono: 1 2 2 2 2 3 1 3 | verde | tenue
+poligono: 2 2 3 2 3 3 2 3 | verde | tenue
+poligono: 3 2 4 2 4 3 3 3 | ambra
+poligono: 4 2 5 2 5 3 4 3 | ambra
+poligono: 0 0.5 1 0.5 1 1.5 0 1.5 | verde | tenue
+poligono: 1 0.5 2 0.5 2 1.5 1 1.5 | verde | tenue
+poligono: 2 0.5 3 0.5 3 1.5 2 1.5 | verde | tenue
+testo: -0.6 2.5 | grigio | "a"
+testo: -0.6 1 | grigio | "b"
+testo: 1.5 -0.3 | verde | "coppie"
+testo: 4 1 | ambra | "solo a"
+```
+
+**Fino alla lunghezza minima.** L'involucro calcola il minimo tra le due lunghezze e lo passa alla ricorsiva, che non deve più sapere quanto sono lunghi i due array. `somma_diff` somma le differenze `a[i] - b[i]`:
+
+```c
+int somma_diffR(const int a[], const int b[],
+                const size_t left, const size_t right) {
+    if (left >= right)
+        return 0;
+    else
+        return (a[left] - b[left]) + somma_diffR(a, b, left + 1, right);
+}
+
+int somma_diff(const size_t aLen, const int a[],
+               const size_t bLen, const int b[]) {
+    size_t minLen = aLen < bLen ? aLen : bLen;
+    return somma_diffR(a, b, 0, minLen);
+}
+```
+
+**Fino alla lunghezza massima.** Qui la ricorsiva riceve tutte e due le lunghezze, e il passo ha tre casi: è finito `b`, è finito `a`, oppure la coppia c'è. Il caso base è quando sono finiti tutti e due. `max_sum` somma, posizione per posizione, il più grande dei due elementi, o l'unico che c'è:
+
+```c
+int max(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+int max_sumR(const size_t aLen, const int a[],
+             const size_t bLen, const int b[],
+             const size_t i) {
+    if (i >= aLen && i >= bLen)
+        return 0;
+    else if (i >= bLen)                 // resta solo a[]
+        return a[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    else if (i >= aLen)                 // resta solo b[]
+        return b[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    else
+        return max(a[i], b[i]) + max_sumR(aLen, a, bLen, b, i + 1);
+}
+```
+
+`almeno_uno_pari` ha la stessa forma con un «per ogni»: ogni posizione deve avere almeno un elemento pari. Caso base `true`, e nel passo la chiamata è legata con `&&`:
+
+```c
+bool almeno_uno_pariR(const size_t aLen, const int a[],
+                      const size_t bLen, const int b[],
+                      const size_t i) {
+    if (i >= aLen && i >= bLen)
+        return true;
+    else if (i >= bLen)
+        return a[i] % 2 == 0 && almeno_uno_pariR(aLen, a, bLen, b, i + 1);
+    else if (i >= aLen)
+        return b[i] % 2 == 0 && almeno_uno_pariR(aLen, a, bLen, b, i + 1);
+    else
+        return (a[i] % 2 == 0 || b[i] % 2 == 0)
+               && almeno_uno_pariR(aLen, a, bLen, b, i + 1);
+}
+```
+
+Con gli involucri che partono da `i` uguale a 0, il programma stampa 24 righe `[ok]`.
+
+> [!TRAPPOLA] L'ordine dei controlli
+> Prima si controlla se l'indice è ancora valido, poi si legge l'elemento. Scrivere `max(a[i], b[i])` prima di aver escluso che uno dei due array sia finito legge fuori dall'array: il programma compila, e il risultato è un numero a caso.
+
+::: prova Con `a = {5, 2, 9}` e `b = {7}`, quanto valgono `somma_diff` e `max_sum`?
+`somma_diff` guarda solo la posizione 0: $5 - 7 = -2$. `max_sum` guarda tutte e tre: il più grande tra 5 e 7, poi 2 e 9 da soli. $7 + 2 + 9 = 18$.
+:::
+
+> [!RICORDA]
+> - Lunghezza minima: la calcola l'involucro, la ricorsiva vede solo coppie complete.
+> - Lunghezza massima: caso base «finiti tutti e due», poi tre casi.
+> - Prima il controllo sull'indice, poi la lettura.
+
+## Ricerca binaria ricorsiva: Lab10-Es1 (slide 9–11)
+
+La ricerca dicotomica non accorcia l'intervallo di un elemento: lo **dimezza**. Guarda l'elemento di mezzo e, dato che l'array è ordinato, sa da che parte continuare.
+
+Il testo dell'esercizio su CodeRunner, dal laboratorio dell'anno scorso: la funzione riceve un intervallo `[left, right)` di un array ordinato in modo crescente, un valore `val` e un puntatore `pIndice`. Se `val` c'è restituisce `true` e scrive in `*pIndice` la sua posizione; altrimenti restituisce `false`.
+
+```c
+bool ricerca_binaria(const int a[], const int val, size_t *pIndice,
+                     const size_t left, const size_t right) {
+    if (left >= right)
+        return false;                       // intervallo vuoto: non c'è
+    else {
+        const size_t mid = left + (right - left) / 2;
+        if (a[mid] == val) {
+            *pIndice = mid;
+            return true;
+        }
+        else if (a[mid] < val)
+            return ricerca_binaria(a, val, pIndice, mid + 1, right);
+        else
+            return ricerca_binaria(a, val, pIndice, left, mid);
+    }
+}
+```
+
+I casi base sono due: l'intervallo è vuoto, oppure l'elemento di mezzo è quello cercato. Nel passo si tiene la metà giusta, **senza** l'elemento di mezzo, che è già stato guardato: a destra si riparte da `mid + 1`, a sinistra ci si ferma a `mid`, che è escluso.
+
+Sull'array `{4, 8, 15, 16, 23, 42}`, cercando 23:
+
+| Chiamata | Intervallo | `mid` | `a[mid]` | Che cosa succede |
+|---|---|---|---|---|
+| 1 | `[0, 6)` | 3 | 16 | 16 è minore di 23: metà destra |
+| 2 | `[4, 6)` | 5 | 42 | 42 è maggiore di 23: metà sinistra |
+| 3 | `[4, 5)` | 4 | 23 | trovato: `*pIndice` vale 4 |
+
+Cercando 5, che non c'è, le chiamate sono quattro: `[0, 6)`, `[0, 3)`, `[0, 1)` e infine `[1, 1)`, che è vuoto.
+
+> [!TRAPPOLA] Ripartire da `mid` a destra
+> Se a destra si ricorre su `[mid, right)` invece che su `[mid + 1, right)`, con un intervallo di un solo elemento `mid` coincide con `left` e la chiamata successiva ha lo stesso intervallo: la ricorsione non finisce più e il programma si blocca per esaurimento dello stack.
+
+::: prova Sullo stesso array, quali intervalli visita la ricerca di 4?
+`[0, 6)` con `mid` 3: 16 è maggiore. `[0, 3)` con `mid` 1: 8 è maggiore. `[0, 1)` con `mid` 0: trovato. Tre chiamate, e `*pIndice` vale 0.
+:::
+
+> [!RICORDA]
+> - Serve un array ordinato.
+> - Casi base: intervallo vuoto (`false`), elemento di mezzo uguale al valore (`true`).
+> - Metà destra `[mid + 1, right)`, metà sinistra `[left, mid)`.
+
+## Somma di due: Lab10-Es2 (slide 12)
+
+Il secondo esercizio su CodeRunner chiede di trovare in un array ordinato due elementi che sommati danno un valore dato. Sull'array `{4, 8, 15, 16, 23, 42}` la somma 31 si ottiene con 8 e 23, nelle posizioni 1 e 4; la somma 40 non si ottiene.
+
+Provare tutte le coppie costa troppo: con mille elementi sono mezzo milione. L'idea che sfrutta l'ordine è guardare **i due estremi** dell'intervallo, il più piccolo e il più grande.
+
+- Se la loro somma è quella cercata, finito.
+- Se è **troppo piccola**, il più piccolo non può far parte di nessuna coppia buona: anche con il più grande non ci arriva. Lo tolgo: `left + 1`.
+- Se è **troppo grande**, è il più grande a non poter far parte di nessuna coppia: lo tolgo: `right - 1`.
+
+```c
+bool trova_coppia(const int a[], const int somma_target,
+                  const size_t left, const size_t right,
+                  size_t *pIndice1, size_t *pIndice2) {
+    if (left >= right || right - left < 2)
+        return false;                       // meno di due elementi
+    else {
+        const int somma = a[left] + a[right - 1];
+        if (somma == somma_target) {
+            *pIndice1 = left;
+            *pIndice2 = right - 1;
+            return true;
+        }
+        else if (somma < somma_target)      // serve un numero più grande
+            return trova_coppia(a, somma_target, left + 1, right,
+                                pIndice1, pIndice2);
+        else                                // serve un numero più piccolo
+            return trova_coppia(a, somma_target, left, right - 1,
+                                pIndice1, pIndice2);
+    }
+}
+```
+
+La ricerca di 31:
+
+| Chiamata | Intervallo | Estremi | Somma | Mossa |
+|---|---|---|---|---|
+| 1 | `[0, 6)` | 4 e 42 | 46 | troppo grande: tolgo 42 |
+| 2 | `[0, 5)` | 4 e 23 | 27 | troppo piccola: tolgo 4 |
+| 3 | `[1, 5)` | 8 e 23 | 31 | trovata: indici 1 e 4 |
+
+Ogni chiamata toglie un elemento: con $n$ elementi le chiamate sono al massimo $n$. Per la somma 40 sono sei, e l'ultima trova un intervallo con un solo elemento.
+
+Questa soluzione l'ho confrontata con la prova di tutte le coppie su 200 000 array ordinati a caso: stessa risposta ogni volta. Sulla slide l'esercizio sta nel capitolo della ricerca dicotomica: un'altra strada è prendere un elemento alla volta e cercare con `ricerca_binaria` quello che manca per arrivare alla somma. Funziona, ma fa più chiamate.
+
+::: prova Segui `trova_coppia` sull'array `{1, 3, 6, 10}` con somma 9. Quante chiamate, e quali indici?
+`[0, 4)`: $1 + 10 = 11$, troppo grande. `[0, 3)`: $1 + 6 = 7$, troppo piccola. `[1, 3)`: $3 + 6 = 9$, trovata. Tre chiamate, indici 1 e 2.
+:::
+
+> [!RICORDA]
+> - Array ordinato: si guardano i due estremi.
+> - Somma piccola: via il primo. Somma grande: via l'ultimo.
+> - Con meno di due elementi non c'è nessuna coppia.
+
+## Radice quadrata per dimezzamenti: Es5 (slide 13–14)
+
+La stessa idea funziona anche sui numeri reali, dove non c'è nessun array: si dimezza un intervallo di numeri che contiene di sicuro la radice.
+
+Per la radice di 2 parto dall'intervallo da 0 a 2. Prendo il punto di mezzo e ne calcolo il quadrato: se supera 2 la radice sta nella metà sinistra, altrimenti nella destra.
+
+| Passo | Intervallo | Punto di mezzo | Il suo quadrato | Metà scelta |
+|---|---|---|---|---|
+| 1 | da 0 a 2 | 1 | 1 | destra |
+| 2 | da 1 a 2 | 1,5 | 2,25 | sinistra |
+| 3 | da 1 a 1,5 | 1,25 | 1,5625 | destra |
+| 4 | da 1,25 a 1,5 | 1,375 | 1,890625 | destra |
+
+Ci si ferma quando l'intervallo è più stretto di una soglia, che il file chiama `epsilon`, e si restituisce il suo punto di mezzo. Con soglia 0,00001 i dimezzamenti sono 18, e il risultato è 1,41421.
+
+```c
+double radice_quadrata_dicR(const double n, const double epsilon,
+                            const double left, const double right)
+{
+    if (right - left < epsilon)
+        return (left + right) / 2;       // intervallo abbastanza piccolo
+    else {
+        const double mid = (left + right) / 2;
+        if (mid * mid > n)
+            return radice_quadrata_dicR(n, epsilon, left, mid);
+        else
+            return radice_quadrata_dicR(n, epsilon, mid, right);
+    }
+}
+```
+
+Tre differenze rispetto alla ricerca binaria su un array:
+
+1. il caso base non è «intervallo vuoto», che con i reali non arriva mai, ma «intervallo più stretto della soglia»;
+2. il punto di mezzo **resta** nell'intervallo scelto: non c'è un `mid + 1`;
+3. non c'è il caso «trovato»: il risultato è un'approssimazione.
+
+L'involucro del file sceglie l'intervallo di partenza: da 0 a `n` se `n` è almeno 1, da `n` a 1 se è più piccolo. Serve perché la radice di un numero minore di 1 è **più grande** del numero: la radice di 0,25 è 0,5, e nell'intervallo da 0 a 0,25 non c'è. I 14 test del file passano tutti.
+
+::: prova Per la radice di 10 si parte dall'intervallo da 0 a 10. Quali sono i primi due punti di mezzo e le metà scelte?
+Primo punto di mezzo 5: il quadrato è 25, più di 10, metà sinistra. Secondo punto di mezzo 2,5: il quadrato è 6,25, meno di 10, metà destra. L'intervallo è ora da 2,5 a 5.
+:::
+
+> [!RICORDA]
+> - Dimezzare funziona anche sui reali: basta sapere da che parte sta la risposta.
+> - Caso base: intervallo più stretto di `epsilon`.
+> - Per i numeri minori di 1 l'intervallo di partenza va da `n` a 1.
+
+## Ricorsione su matrici: Es6 (slide 15–16)
+
+Una matrice è un array di righe, e ogni riga è un array: le funzioni ricorsive diventano due, una dentro l'altra.
+
+- La prima scorre le **righe** con un indice `i`.
+- Per ogni riga chiama la seconda, che scorre gli **elementi** di quella riga. Per la seconda la riga `mat[i]` è un normale array lungo `cols`.
+
+È lo schema delle due domande annidate della [09A](09A_matrici.html), con due ricorsioni al posto dei due cicli. Il file `06_matriciR.c` chiede di contare le righe che contengono almeno un numero pari:
+
+```c
+bool esiste_pariR(const size_t aLen, const int a[], const size_t i) {
+    if (i >= aLen)
+        return false;
+    else
+        return a[i] % 2 == 0 || esiste_pariR(aLen, a, i + 1);
+}
+
+bool esiste_pari(const size_t aLen, const int a[]) {     // involucro
+    return esiste_pariR(aLen, a, 0);
+}
+
+size_t conta_righe_con_pariR(const size_t rows, const size_t cols,
+                             const int mat[rows][cols], const size_t i) {
+    if (i >= rows)
+        return 0;
+    else
+        return (esiste_pari(cols, mat[i]) ? 1 : 0)
+               + conta_righe_con_pariR(rows, cols, mat, i + 1);
+}
+```
+
+La seconda funzione del file, `somma_lungh_righe_minmax`, ha la stessa struttura: un «per ogni» sulla riga (`tutti_in_intervallo`, caso base `true`) e una somma sulle righe, che aggiunge `cols` per ogni riga i cui elementi stanno tutti tra `min` e `max`. È negli esercizi.
+
+Con le tre matrici del file i risultati sono quelli attesi: 1, 3 e 4 righe con un pari; 0, 14 e 20 come somma delle lunghezze.
+
+> [!NOTA] Il compilatore e le matrici costanti
+> Il `main` del file passa una matrice `int` a un parametro `const int mat[rows][cols]`. Con gcc 16 e `-Wall -Werror` compila senza avvisi. Con compilatori più vecchi può comparire un avviso sui tipi dei puntatori: non è un errore del tuo codice.
+
+::: prova In `conta_righe_con_pariR`, quante volte viene chiamata `esiste_pari` su una matrice con 4 righe e 7 colonne?
+Quattro volte, una per riga. Le chiamate di `esiste_pariR` dipendono dai dati: si fermano al primo pari di ogni riga.
+:::
+
+> [!RICORDA]
+> - Due funzioni ricorsive: una sulle righe, una sugli elementi di una riga.
+> - `mat[i]` è un array lungo `cols`.
+> - Ogni funzione ha il suo caso base e il suo involucro.
+
+## Ricorsione non lineare: Es7 ed Es8 (slide 17–18)
+
+Tutte le funzioni viste finora fanno **una sola** chiamata per volta, e le chiamate formano una catena. Nei due ultimi file una chiamata ne fa più di una, e le chiamate formano un **albero**.
+
+**Fibonacci.** `fibonacci(n)` chiama se stessa due volte, su `n - 1` e su `n - 2`. Il file `07_fibonacci_vis.c` stampa ogni chiamata con un rientro che dice a che profondità si trova. L'inizio dell'output per `n` uguale a 6:
+
+```text
+fib(6) = fib(5) + fib(4)
+  fib(5) = fib(4) + fib(3)
+    fib(4) = fib(3) + fib(2)
+      fib(3) = fib(2) + fib(1)
+        fib(2) = fib(1) + fib(0)
+          fib(1): caso base
+          fib(0): caso base
+        fib(1): caso base
+```
+
+In tutto le righe sono 25: venticinque chiamate per calcolare 8. `fib(4)` viene ricalcolata due volte, `fib(3)` tre volte, `fib(2)` cinque volte. È il motivo per cui questa versione diventa lentissima già con `n` intorno a 40, come nella [10A](10A_ricorsione.html).
+
+**Permutazioni.** Il file `08_permutazioni.c` stampa tutti i modi di ordinare i caratteri di una stringa: per `ABCD` sono 24 righe. Il cuore è questo:
+
+```c
+void swap_char(char* p1, char* p2) {
+    char c = *p1;
+    *p1 = *p2;
+    *p2 = c;
+}
+
+void permutazioniR(char a[], const size_t left, const size_t right)
+{
+    if (left == right) {
+        for (size_t i = 0; i < right; i++)
+            printf("%c", a[i]);
+        puts("");
+        return;
+    }
+
+    for (size_t i = left; i < right; i++) {
+        swap_char(&a[i], &a[left]);
+        permutazioniR(a, left + 1, right);
+        swap_char(&a[i], &a[left]);
+    }
+}
+```
+
+Le slide fanno tre domande.
+
+**Perché funziona?** L'intervallo `[left, right)` è la parte ancora da ordinare; le posizioni prima di `left` sono già decise. Il ciclo prova, uno alla volta, ogni carattere rimasto nella posizione `left`: lo porta lì con uno scambio, lascia alla chiamata il compito di ordinare in tutti i modi il resto, e poi **rimette a posto** lo scambio, così il giro successivo parte dall'array com'era. Quando `left` raggiunge `right` tutte le posizioni sono decise e la stringa si stampa.
+
+**Quante chiamate?** Una chiamata con $L$ caratteri da ordinare ne fa $L$, ognuna con un carattere in meno. Contando anche lei:
+
+| Caratteri da ordinare | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Chiamate in tutto | 1 | 2 | 5 | 16 | 65 |
+
+Ogni numero è il precedente moltiplicato per la lunghezza, più 1: per 4 caratteri $4 \cdot 16 + 1 = 65$. Le stringhe stampate sono $4! = 24$.
+
+**Si può scrivere senza ricorsione?** Sì, ma serve tenere a mano, in un array, il punto a cui è arrivato il ciclo di ogni livello: è il lavoro che qui fa lo stack delle chiamate. Le slide dicono che è molto difficile, e non è materia d'esame.
+
+> [!TRAPPOLA] All'esame questa forma non è ammessa
+> `permutazioniR` ha un ciclo dentro una funzione ricorsiva e una `return` a metà. Le regole d'esame vietano i cicli nelle funzioni ricorsive: questo file serve a capire la ricorsione ad albero, non come modello per l'esercizio `e2R`.
+
+::: prova Quante righe stampa il programma per una stringa di 5 caratteri diversi? E quante chiamate fa `permutazioniR`?
+Le righe sono $5! = 120$. Le chiamate sono $5 \cdot 65 + 1 = 326$.
+:::
+
+> [!RICORDA]
+> - Ricorsione lineare: una chiamata per volta, una catena. Non lineare: più chiamate, un albero.
+> - Fibonacci ricalcola gli stessi valori molte volte.
+> - Nelle permutazioni ogni scambio viene disfatto dopo la chiamata.
+
+## I simboli di questa lezione
+
+| Simbolo | Si legge | Vuol dire | Esempio |
+|---|---|---|---|
+| `[left, right)` | «da left a right escluso» | le posizioni da `left` a `right - 1` | `[1, 5)`: 1, 2, 3, 4 |
+| `mid` | «mid» | la posizione, o il numero, a metà dell'intervallo | `left + (right - left) / 2` |
+| `epsilon` | «epsilon» | la larghezza sotto cui ci si ferma | 0,00001 |
+| `fnR`, `fn` | «effe enne erre», «effe enne» | la funzione ricorsiva e il suo involucro | `max_sumR`, `max_sum` |
+| `*pIndice` | «il valore puntato da pIndice» | la variabile del chiamante dove scrivere la posizione trovata | `*pIndice = mid;` |
+| $n!$ | «enne fattoriale» | il prodotto degli interi da 1 a $n$ | $4! = 24$ |
+
+## Verso l'esame
+
+Il secondo esercizio al PC dell'esame è una funzione ricorsiva `e2R` con il suo involucro `e2`, senza cicli. Il testo dice quale tipo di ricorsione usare. Di questo laboratorio servono soprattutto:
+
+1. **la ricorsione con l'intervallo** `[left, right)` e i suoi casi base;
+2. **la ricorsione dicotomica**, che negli esercizi d'esame compare anche su array non ordinati: si spezza l'intervallo a metà, si ricorre su **tutte e due** le metà e si combinano i risultati, come nel pre-esame 2023/24 della [11A](11A_ricerca_binaria.html);
+3. **un risultato scritto attraverso un puntatore**, come `*pIndice`.
+
+La ricorsione non lineare con il ciclo, quella delle permutazioni, non è un modello per l'esame.
+
+> [!METODO] Una funzione ricorsiva con l'intervallo
+> 1. Scrivi l'involucro: chiama la ricorsiva su `[0, aLen)`.
+> 2. Caso base: `left >= right`. Restituisci il valore che non cambia il risultato.
+> 3. Passo: lavora su `a[left]` e ricorri su `[left + 1, right)`. Combina con `+`, `&&` oppure `||`.
+> 4. Se la ricorsione è dicotomica: calcola `mid`, e decidi se ti serve una metà sola o tutte e due.
+> 5. Compila con `-Wall -Werror` e prova l'array vuoto e quello con un elemento.
+
+### Errori da evitare
+
+- Leggere `a[right]`: l'ultimo elemento dell'intervallo è `a[right - 1]`.
+- Nella ricerca binaria, ricorrere su `[mid, right)` senza il `+ 1`: la ricorsione non finisce.
+- Con due array, leggere un elemento prima di controllare l'indice.
+- Dimenticare l'involucro, o mettere nel prototipo dell'involucro i parametri `left` e `right`.
+- Usare un ciclo dentro la funzione ricorsiva.
+- Restituire `true` sull'intervallo vuoto in una funzione «esiste», o `false` in una «tutti».
+
+## Quiz
+
+Le domande sono sul modello degli esercizi del laboratorio; le risposte vengono dai programmi di questa pagina, compilati ed eseguiti.
+
+```quiz
+D: Quali posizioni dell'array comprende l'intervallo semiaperto `[2, 6)`?
++ 2, 3, 4 e 5
+- 2, 3, 4, 5 e 6
+- 3, 4 e 5
+- 3, 4, 5 e 6
+- 2 e 6
+= `left` è compreso e `right` è escluso: quattro posizioni, perché $6 - 2 = 4$. La più insidiosa è «2, 3, 4, 5 e 6», che tratta l'intervallo come chiuso: leggere `a[6]` in un array di sei elementi è fuori dall'array.
+
+D: Una funzione ricorsiva risponde a «tutti gli elementi dell'intervallo sono pari?». Che cosa restituisce sull'intervallo vuoto, e come lega la chiamata nel passo?
++ `true`, e la chiamata è legata con `&&`
+- `false`, e la chiamata è legata con `&&`
+- `true`, e la chiamata è legata con `||`
+- `false`, e la chiamata è legata con `||`
+- 0, e la chiamata è sommata
+= In un intervallo vuoto nessun elemento smentisce la frase, quindi è vera; e servono il test sull'elemento **e** quello sul resto. La più insidiosa è «`false`, e la chiamata è legata con `&&`»: ogni catena finisce sull'intervallo vuoto, e con `false` lì la funzione risponderebbe sempre `false`.
+
+D: Con `a = {5, 2, 9}` e `b = {7}`, quanto vale `max_sum(3, a, 1, b)`?
+N: 18
+= In posizione 0 c'è la coppia 5 e 7: si prende 7. Nelle posizioni 1 e 2 resta solo `a`: 2 e 9. $7 + 2 + 9 = 18$.
+
+D: Sull'array ordinato `{4, 8, 15, 16, 23, 42}`, quante chiamate fa `ricerca_binaria` di questa pagina cercando 23 nell'intervallo `[0, 6)`?
++ 3
+- 1
+- 2
+- 5
+- 6
+= Guarda 16 in posizione 3, poi 42 in posizione 5, poi 23 in posizione 4. La più insidiosa è 5: è il numero di elementi che guarderebbe una ricerca lineare partendo dall'inizio.
+
+D: Nella ricerca binaria ricorsiva, che cosa succede se nella metà destra si ricorre su `[mid, right)` invece che su `[mid + 1, right)`?
++ con certi dati la ricorsione non finisce
+- il programma non compila
+- la funzione restituisce sempre `false`
+- funziona, ma fa una chiamata in più
+- trova il valore, ma scrive l'indice sbagliato
+= Con un intervallo di un elemento `mid` coincide con `left`: se quell'elemento è minore del valore cercato, la chiamata successiva ha lo stesso intervallo, all'infinito. La più insidiosa è «funziona, ma fa una chiamata in più»: è vero per molti dati, e per questo l'errore sfugge ai primi test.
+
+D: `trova_coppia` di questa pagina lavora sull'array `{4, 8, 15, 16, 23, 42}` con somma 31. Quali estremi confronta nella seconda chiamata?
++ 4 e 23
+- 8 e 42
+- 8 e 23
+- 4 e 42
+- 15 e 16
+= Nella prima chiamata $4 + 42 = 46$ è troppo grande, quindi si toglie l'ultimo: restano gli estremi 4 e 23. La più insidiosa è «8 e 42», che toglie il primo: sarebbe la mossa giusta se la somma fosse stata troppo piccola.
+
+D: `permutazioniR` viene chiamata su una stringa di 3 caratteri diversi. Quante chiamate vengono fatte in tutto, contando la prima?
+N: 16
+= Con 0 caratteri da ordinare c'è una chiamata; con 1 sono 2, con 2 sono 5, con 3 sono $3 \cdot 5 + 1 = 16$. Le righe stampate sono 6.
+```
+
+## Esercizi
+
+::: esercizio base Riscaldamento: la somma con l'intervallo
+Scrivi `sommaR(a, left, right)`, che restituisce la somma degli elementi dell'intervallo, accorciandolo da destra.
+::: soluzione
+```c
+int sommaR(const int a[], const size_t left, const size_t right) {
+    if (left >= right)
+        return 0;
+    else
+        return a[right - 1] + sommaR(a, left, right - 1);
+}
+```
+Sull'array `{4, 8, 15, 16, 23, 42}`, `sommaR(a, 1, 5)` vale $8 + 15 + 16 + 23 = 62$.
+:::
+
+::: esercizio base Riscaldamento: seguire la ricerca
+Sull'array `{4, 8, 15, 16, 23, 42}`, quali intervalli visita `ricerca_binaria` cercando 5?
+::: soluzione
+`[0, 6)` con `mid` 3: 16 è maggiore di 5. `[0, 3)` con `mid` 1: 8 è maggiore. `[0, 1)` con `mid` 0: 4 è minore, si va a destra. `[1, 1)` è vuoto: `false`. Quattro chiamate.
+:::
+
+::: esercizio medio Es6, seconda funzione
+Scrivi `tutti_in_intervallo` e `somma_lungh_righe_minmax` del file `06_matriciR.c`: la somma delle lunghezze delle righe i cui elementi stanno tutti tra `min` e `max`.
+::: soluzione
+```c
+bool tutti_in_intervalloR(const size_t aLen, const int a[],
+                          const int min, const int max, const size_t i) {
+    if (i >= aLen)
+        return true;
+    else
+        return min <= a[i] && a[i] <= max
+               && tutti_in_intervalloR(aLen, a, min, max, i + 1);
+}
+
+bool tutti_in_intervallo(const size_t aLen, const int a[],
+                         const int min, const int max) {
+    return tutti_in_intervalloR(aLen, a, min, max, 0);
+}
+
+size_t somma_lungh_righe_minmaxR(const size_t rows, const size_t cols,
+                                 const int mat[rows][cols],
+                                 const int min, const int max,
+                                 const size_t i) {
+    if (i >= rows)
+        return 0;
+    else
+        return (tutti_in_intervallo(cols, mat[i], min, max) ? cols : 0)
+               + somma_lungh_righe_minmaxR(rows, cols, mat, min, max, i + 1);
+}
+```
+L'involucro chiama la ricorsiva con `i` uguale a 0. Con le matrici del file i risultati sono 0, 14 e 20.
+:::
+
+::: esercizio medio La radice con meno precisione
+Con `epsilon` uguale a 0,1, quanti dimezzamenti fa `radice_quadrata_dicR` partendo dall'intervallo da 0 a 2?
+::: soluzione
+La larghezza parte da 2 e si dimezza: 1, poi 0,5, 0,25, 0,125, 0,0625. Dopo il quinto dimezzamento è sotto 0,1: cinque dimezzamenti, sei chiamate.
+:::
+
+::: esercizio esame Quanti elementi in comune, posizione per posizione
+Scrivi `conta_uguali(aLen, a, bLen, b)`: il numero delle posizioni in cui i due array hanno lo stesso valore, fino alla lunghezza minima. Involucro e funzione ricorsiva con l'intervallo, senza cicli.
+::: soluzione
+```c
+size_t conta_ugualiR(const int a[], const int b[],
+                     const size_t left, const size_t right) {
+    if (left >= right)
+        return 0;
+    else
+        return (a[left] == b[left] ? 1 : 0)
+               + conta_ugualiR(a, b, left + 1, right);
+}
+
+size_t conta_uguali(const size_t aLen, const int a[],
+                    const size_t bLen, const int b[]) {
+    size_t minLen = aLen < bLen ? aLen : bLen;
+    return conta_ugualiR(a, b, 0, minLen);
+}
+```
+Con `a = {1, 2, 3, 4}` e `b = {1, 5, 3}` il risultato è 2.
+:::
+
+::: esercizio difficile Il massimo con la ricorsione dicotomica
+Scrivi `massimoDicR(a, left, right)`, che trova il massimo di un intervallo non vuoto di un array **non ordinato** spezzandolo a metà e ricorrendo su tutte e due le metà.
+::: soluzione
+```c
+int massimoDicR(const int a[], const size_t left, const size_t right) {
+    if (right - left == 1)
+        return a[left];                     // un solo elemento
+    else {
+        const size_t mid = left + (right - left) / 2;
+        const int mSx = massimoDicR(a, left, mid);
+        const int mDx = massimoDicR(a, mid, right);
+        return mSx > mDx ? mSx : mDx;
+    }
+}
+```
+Qui le metà si tengono tutte e due, quindi il punto di mezzo non si salta: sinistra `[left, mid)`, destra `[mid, right)`. Le chiamate formano un albero, ma senza ripetizioni: ogni elemento viene guardato una volta sola. Sull'array `{7, 3, 9, 1, 8}` il risultato è 9, con nove chiamate.
+:::
+
+## Domande di ripasso
+
+::: domanda Quali sono i tre modi di ricorrere su un array?
+Con un indice su un intervallo fisso, con un intervallo che si accorcia di un elemento, e dimezzando l'intervallo.
+:::
+
+::: domanda Qual è il caso base di una ricorsione con l'intervallo?
+`left >= right`: l'intervallo è vuoto. Si restituisce il valore che non cambia il risultato.
+:::
+
+::: domanda Come si scorrono due array fino alla lunghezza massima?
+Con un caso base in cui sono finiti tutti e due, e tre casi nel passo: finito il secondo, finito il primo, coppia presente. L'indice si controlla prima di leggere.
+:::
+
+::: domanda Perché la ricerca binaria vuole un array ordinato?
+Perché dal confronto con l'elemento di mezzo deve poter decidere quale metà scartare.
+:::
+
+::: domanda Come lavora `trova_coppia`?
+Guarda i due estremi dell'intervallo: se la somma è troppo piccola toglie il primo, se è troppo grande toglie l'ultimo.
+:::
+
+::: domanda Che differenza c'è tra ricorsione lineare e non lineare?
+Nella lineare ogni chiamata ne fa al massimo una, e le chiamate formano una catena. Nella non lineare ne fa più di una, e formano un albero.
+:::
+
+## Glossario
+
+```glossario
+Intervallo semiaperto | Un tratto di posizioni con il primo estremo compreso e il secondo escluso.
+Involucro | La funzione senza parametri in più, che chiama la ricorsiva con i valori di partenza.
+Ricorsione dicotomica | Ricorsione in cui l'intervallo viene diviso a metà a ogni chiamata.
+Ricerca binaria | Ricerca in un array ordinato che scarta metà intervallo a ogni passo.
+Epsilon | La soglia di precisione: ci si ferma quando l'intervallo è più stretto.
+Ricorsione lineare | Ricorsione in cui ogni chiamata ne fa al massimo un'altra.
+Ricorsione non lineare | Ricorsione in cui una chiamata ne fa più di una: le chiamate formano un albero.
+Permutazione | Uno dei modi di mettere in ordine gli stessi elementi.
+```
+
+## Checklist
+
+```checklist
+- So scrivere una funzione ricorsiva con l'intervallo, accorciandolo da sinistra o da destra.
+- So scegliere il valore del caso base per somma, conteggio, minimo, «tutti» ed «esiste».
+- So scorrere due array fino alla lunghezza minima e fino alla massima.
+- So scrivere la ricerca binaria ricorsiva e seguirne le chiamate su un esempio.
+- So risolvere la somma di due guardando i due estremi.
+- So dimezzare un intervallo di numeri reali fino a una soglia.
+- So scrivere due funzioni ricorsive, una sulle righe e una sugli elementi, per una matrice.
+- So spiegare perché Fibonacci e le permutazioni fanno così tante chiamate.
+```
+
+## Fonti
+
+- Slide «Ricorsione (parte 2)», Lezione nº 10 di laboratorio, Programmazione I, canale B, A.A. 2026/27 (18 pagine), e «codice iniziale10» (`01_ricorsioni.c`, `02_coppieR.c`, `05_sqrtR.c`, `06_matriciR.c`, `07_fibonacci_vis.c`, `08_permutazioni.c`), dal Moodle del corso.
+- Testi degli esercizi CodeRunner «Ricerca binaria» e «Somma di due»: laboratorio 2025/26, che ha gli stessi nomi. Quelli del 2026/27 possono essere diversi.
+- Le soluzioni sono mie. Compilate con `gcc -std=c17 -Wall -Werror` (gcc 16.1) ed eseguite: 40 test su 40 per `01_ricorsioni.c`, 24 su 24 per `02_coppieR.c`, 14 su 14 per `05_sqrtR.c`, i sei risultati attesi di `06_matriciR.c`. `ricerca_binaria` e `trova_coppia` confrontate con la ricerca diretta su 200 000 array a caso.
+
+
+---
+
 <!-- FILE: contesto_ai/PROG1/riassunti/settimana_01.md -->
 > File: `contesto_ai/PROG1/riassunti/settimana_01.md`
 
@@ -30076,6 +30899,285 @@ D: Sul modello della ricorsione aritmetica. Quante chiamate fa in tutto `mcdR(84
 
 ---
 
+<!-- FILE: contesto_ai/PROG1/riassunti/settimana_12.md -->
+> File: `contesto_ai/PROG1/riassunti/settimana_12.md`
+
+```yaml
+corso: PROG1
+lezione: S12
+tipo: riassunto
+titolo: "Settimana 12: ricorsione con intervalli e ricorsione dicotomica"
+data: 2026-12-15
+docenti: Elvio Amparore
+sopratitolo: Riassunto settimanale · Programmazione I · Canale B · 14/12 – 18/12/2026
+descrizione: >-
+  Riassunto della settimana 12 di Programmazione I (canale B): il laboratorio 10 sulla ricorsione con intervalli
+  semiaperti, le coppie di array, la ricerca binaria ricorsiva, la somma di due, la radice quadrata per
+  dimezzamenti, le matrici e la ricorsione non lineare.
+lede: >-
+  La settimana del secondo laboratorio sulla ricorsione. Fin qui ogni chiamata toglieva un elemento; da qui in
+  poi può toglierne metà. È il passo che separa una funzione che fa un milione di chiamate da una che ne fa venti.
+materiale: slide
+scheda:
+  Lezioni: "[Lab10](Lab10_ricorsione_2.html) lun 14/12 (turno B2)"
+  Tempo di ripasso: 35 minuti
+fonte: >-
+  Gli appunti del laboratorio 10 di Programmazione I (canale B), scritti sulle slide e sul codice di partenza del
+  laboratorio
+appunti_html: appunti/PROG1/riassunto_settimana_12.html
+genera_html: true
+```
+
+## In breve
+
+- Una funzione ricorsiva su un array può lavorare su un **intervallo semiaperto** `[left, right)`: `left` compreso, `right` escluso. Il caso base è l'intervallo vuoto, `left >= right`.
+- Sull'intervallo vuoto si restituisce il valore che non cambia il risultato: 0 per una somma o un conteggio, `true` per «tutti», `false` per «esiste», `INT_MAX` per un minimo.
+- Con **due array** si decide prima se fermarsi alla lunghezza minima o arrivare alla massima. Nel secondo caso il passo ha tre casi, e l'indice si controlla prima di leggere.
+- La **ricorsione dicotomica** dimezza l'intervallo. La ricerca binaria tiene una metà sola e vuole un array ordinato.
+- Su una **matrice** servono due funzioni ricorsive: una sulle righe, che chiama l'altra sugli elementi di ogni riga.
+- Una ricorsione **non lineare** fa più chiamate per volta: le chiamate formano un albero e crescono in fretta.
+
+> [!NOTA] Le lezioni della settimana
+> Il laboratorio 10 è di lunedì 14/12 per il turno B2; il turno B1 è indietro di una settimana per la festa dell'8/12 e dal calendario lo recupera martedì 22/12. Nel calendario ci sono anche due ore di teoria, martedì 15 e mercoledì 16/12: sul Moodle del corso c'è la registrazione di martedì 15, ma nella sezione della settimana non ci sono slide nuove, e che cosa è stato fatto non lo so. Sul Moodle è comparsa una sezione «Preparazione all'Esame» con cinque gruppi di esercizi: iterativi, ricorsivi, heap, modello della memoria, invarianti.
+
+## Lab10 · Intervalli e coppie di array (lun 14/12)
+
+La ricorsione del Lab09 usava un indice che sale; qui lo stesso lavoro si fa con un intervallo che si accorcia.
+
+**L'intervallo semiaperto.** `[left, right)` ha `right - left` elementi. Si può accorciare da sinistra, lavorando su `a[left]`, o da destra, lavorando su `a[right - 1]`.
+
+```c
+#include <stdio.h>
+#include <stdbool.h>
+
+// somma degli elementi di a[] nell'intervallo [left, right)
+int sommaR(const int a[], const size_t left, const size_t right) {
+    if (left >= right)
+        return 0;                               // intervallo vuoto
+    else
+        return a[left] + sommaR(a, left + 1, right);
+}
+
+int somma(const size_t aLen, const int a[]) {   // involucro
+    return sommaR(a, 0, aLen);
+}
+```
+
+Sull'array `{3, 1, 4, 1, 5}`, `sommaR(a, 1, 4)` somma le posizioni 1, 2 e 3: il risultato è 6.
+
+Cambiando due cose si ottengono le altre funzioni del laboratorio:
+
+| Domanda | Intervallo vuoto | Nel passo |
+|---|---|---|
+| somma, conteggio | 0 | elemento più chiamata |
+| minimo | `INT_MAX` | il minore tra elemento e chiamata |
+| «esiste» | `false` | test sull'elemento, oppure la chiamata |
+| «tutti» | `true` | test sull'elemento, e la chiamata |
+
+**Due array insieme.** Fino alla **lunghezza minima** l'involucro calcola il minimo delle due lunghezze e la ricorsiva vede solo coppie complete. Fino alla **lunghezza massima** il caso base è «finiti tutti e due», e il passo distingue tre casi:
+
+```c
+int max(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+// somma, posizione per posizione, del più grande dei due elementi
+int max_sumR(const size_t aLen, const int a[],
+             const size_t bLen, const int b[], const size_t i) {
+    if (i >= aLen && i >= bLen)
+        return 0;
+    else if (i >= bLen)                 // resta solo a[]
+        return a[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    else if (i >= aLen)                 // resta solo b[]
+        return b[i] + max_sumR(aLen, a, bLen, b, i + 1);
+    else
+        return max(a[i], b[i]) + max_sumR(aLen, a, bLen, b, i + 1);
+}
+```
+
+Con `a = {1, 8}` e `b = {6, 2, 3, 4}` il risultato è $6 + 8 + 3 + 4 = 21$.
+
+::: prova Che cosa restituisce sull'intervallo vuoto una funzione che conta i multipli di 5? E una che risponde a «tutti gli elementi sono positivi»?
+La prima 0: non c'è niente da contare. La seconda `true`: nessun elemento smentisce la frase.
+:::
+
+> [!RICORDA]
+> - `[left, right)`: caso base `left >= right`, involucro su `[0, aLen)`.
+> - L'ultimo elemento dell'intervallo è `a[right - 1]`.
+> - Due array fino alla lunghezza massima: tre casi, e prima il controllo sull'indice.
+
+## Lab10 · Ricorsione dicotomica e non lineare
+
+Dimezzare l'intervallo invece di accorciarlo di uno cambia il numero delle chiamate: da tante quanti gli elementi a tante quante le volte che si può dimezzare.
+
+**Ricerca binaria ricorsiva.** In un array ordinato si guarda l'elemento di mezzo e si tiene la metà dove il valore può stare.
+
+```c
+bool ricerca_binaria(const int a[], const int val, size_t *pIndice,
+                     const size_t left, const size_t right) {
+    if (left >= right)
+        return false;                       // intervallo vuoto: non c'è
+    else {
+        const size_t mid = left + (right - left) / 2;
+        if (a[mid] == val) {
+            *pIndice = mid;
+            return true;
+        }
+        else if (a[mid] < val)
+            return ricerca_binaria(a, val, pIndice, mid + 1, right);
+        else
+            return ricerca_binaria(a, val, pIndice, left, mid);
+    }
+}
+```
+
+Sull'array `{2, 3, 5, 7, 11, 13, 17, 19}` la ricerca di 13 fa tre chiamate:
+
+| Chiamata | Intervallo | `mid` | `a[mid]` | Mossa |
+|---|---|---|---|---|
+| 1 | `[0, 8)` | 4 | 11 | minore di 13: metà destra |
+| 2 | `[5, 8)` | 6 | 17 | maggiore di 13: metà sinistra |
+| 3 | `[5, 6)` | 5 | 13 | trovato |
+
+A destra si riparte da `mid + 1`: con `mid` la ricorsione può non finire.
+
+**Somma di due.** In un array ordinato, per trovare due elementi con una somma data si guardano i due estremi: se la somma è troppo piccola si toglie il primo, se è troppo grande l'ultimo. Sull'array `{1, 2, 4, 7, 11}` con somma 9: $1 + 11 = 12$ è troppo, $1 + 7 = 8$ è poco, $2 + 7 = 9$ va bene, con gli indici 1 e 3.
+
+**Radice quadrata.** Lo stesso dimezzamento su un intervallo di numeri reali: se il quadrato del punto di mezzo supera `n` si tiene la metà sinistra, altrimenti la destra. Ci si ferma quando l'intervallo è più stretto di una soglia.
+
+**Matrici.** Una funzione ricorsiva scorre le righe; per ogni riga ne chiama un'altra, che scorre gli elementi. Per la seconda la riga `mat[i]` è un array lungo `cols`.
+
+**Ricorsione non lineare.** `fibonacci(n)` chiama se stessa due volte: le chiamate formano un albero.
+
+```grafico
+titolo: Le chiamate di fib(4): ogni chiamata ne fa due, tranne i casi base in basso. Sono 9 in tutto, e fib(2) viene calcolata due volte
+x: 0 12
+y: 0 8.4
+assi: no
+griglia: no
+proporzioni: libere
+testo: 6 7.6 | accento | "fib(4)"
+testo: 3.4 5.6 | blu | "fib(3)"
+testo: 9 5.6 | blu | "fib(2)"
+testo: 1.8 3.6 | blu | "fib(2)"
+testo: 4.9 3.6 | grigio | "fib(1)"
+testo: 8 3.6 | grigio | "fib(1)"
+testo: 10.4 3.6 | grigio | "fib(0)"
+testo: 0.9 1.6 | grigio | "fib(1)"
+testo: 2.9 1.6 | grigio | "fib(0)"
+segmento: 5.6 7.2 3.8 6 | grigio
+segmento: 6.4 7.2 8.6 6 | grigio
+segmento: 3 5.2 2.1 4 | grigio
+segmento: 3.8 5.2 4.6 4 | grigio
+segmento: 8.7 5.2 8.2 4 | grigio
+segmento: 9.4 5.2 10.2 4 | grigio
+segmento: 1.6 3.2 1.1 2 | grigio
+segmento: 2.1 3.2 2.7 2 | grigio
+```
+
+Per `fib(5)` le chiamate sono 15, per `fib(6)` sono 25. Il programma che stampa le permutazioni di una stringa fa ancora di più: 65 chiamate per quattro caratteri. Usa un ciclo dentro la funzione ricorsiva, che all'esame non è ammesso.
+
+::: prova Sull'array `{2, 3, 5, 7, 11, 13, 17, 19}`, quante chiamate fa `ricerca_binaria` cercando 4, che non c'è?
+Quattro: `[0, 8)` con 11, `[0, 4)` con 5, `[0, 2)` con 3, che è minore di 4, e infine `[2, 2)`, vuoto.
+:::
+
+> [!RICORDA]
+> - Ricerca binaria: array ordinato, casi base «vuoto» e «trovato», metà `[mid + 1, right)` oppure `[left, mid)`.
+> - Somma di due: i due estremi, e si toglie quello che non può servire.
+> - Ricorsione non lineare: più chiamate per volta, un albero.
+
+## Verso l'esame
+
+- **Esercizio ricorsivo al PC**: involucro `e2` e funzione `e2R`, senza cicli. Il testo dice il tipo di ricorsione: con indice, con intervallo o dicotomica.
+- **Dicotomica su un array non ordinato**: si ricorre su **tutte e due** le metà e si combinano i risultati, come nel pre-esame 2023/24 della [11A](11A_ricerca_binaria.html). In quel caso le metà sono `[left, mid)` e `[mid, right)`, senza saltare `mid`.
+- **Un risultato in più** si restituisce attraverso un puntatore, come `*pIndice`.
+- Prova sempre l'array vuoto e quello con un elemento: sono i casi in cui i casi base sbagliati si vedono.
+
+## Domande di ripasso
+
+::: domanda Quanti elementi ha l'intervallo `[left, right)`, e quando è vuoto?
+Ne ha `right - left`. È vuoto quando `left` e `right` coincidono.
+:::
+
+::: domanda Che cosa restituisce sull'intervallo vuoto una funzione «esiste»? E una «tutti»?
+`false` la prima, `true` la seconda.
+:::
+
+::: domanda Come si scorrono due array fino alla lunghezza massima?
+Caso base quando sono finiti tutti e due; nel passo tre casi: finito il secondo, finito il primo, coppia presente.
+:::
+
+::: domanda Perché nella ricerca binaria la metà destra parte da `mid + 1`?
+Perché l'elemento di mezzo è già stato guardato, e con `mid` un intervallo di un elemento non si accorcerebbe mai.
+:::
+
+::: domanda Come si trova una coppia con una somma data in un array ordinato?
+Si guardano i due estremi: somma troppo piccola, via il primo; troppo grande, via l'ultimo.
+:::
+
+::: domanda Che cos'è una ricorsione non lineare?
+Una ricorsione in cui una chiamata ne fa più di una: le chiamate formano un albero.
+:::
+
+## Quiz d'esame
+
+L'esame di Programmazione I ha esercizi al PC. Queste domande sono **sul modello** degli esercizi del laboratorio 10, con il codice di questo riassunto: l'ho compilato con gcc 16.1 e `-Wall -Werror` ed eseguito, e i numeri sono quelli stampati dal programma. I testi degli esercizi «Preparazione all'Esame» del Moodle chiedono il login e non li ho.
+
+```quiz
+D: Con la funzione `sommaR` di questo riassunto e l'array `{3, 1, 4, 1, 5}`, quanto vale `sommaR(a, 1, 4)`?
+N: 6
+= L'intervallo `[1, 4)` comprende le posizioni 1, 2 e 3: $1 + 4 + 1 = 6$. La posizione 4 è esclusa.
+
+D: Una funzione ricorsiva con l'intervallo risponde a «esiste un elemento negativo?». Qual è la riga giusta per il caso base?
++ `if (left >= right) return false;`
+- `if (left >= right) return true;`
+- `if (left == 0) return false;`
+- `if (a[left] < 0) return false;`
+- `if (left > right) return a[left] < 0;`
+= In un intervallo vuoto non c'è nessun elemento, quindi nemmeno uno negativo. La più insidiosa è quella con `true`: ogni catena di chiamate finisce sull'intervallo vuoto, e la funzione risponderebbe sempre `true`.
+
+D: Con `max_sumR` di questo riassunto, `a = {1, 8}` e `b = {6, 2, 3, 4}`, quanto vale `max_sumR(2, a, 4, b, 0)`?
+N: 21
+= Posizione 0: il più grande tra 1 e 6 è 6. Posizione 1: tra 8 e 2 è 8. Posizioni 2 e 3: resta solo `b`, con 3 e 4. $6 + 8 + 3 + 4 = 21$.
+
+D: Sull'array ordinato `{2, 3, 5, 7, 11, 13, 17, 19}`, quante chiamate fa `ricerca_binaria` di questo riassunto cercando 4 nell'intervallo `[0, 8)`?
++ 4
+- 3
+- 8
+- 2
+- 1
+= Guarda 11, poi 5, poi 3, e la quarta chiamata trova l'intervallo vuoto. La più insidiosa è 3: sono gli elementi guardati, ma serve una chiamata in più per accorgersi che l'intervallo è finito.
+
+D: Sull'array ordinato `{1, 2, 4, 7, 11}` si cercano due elementi con somma 9 guardando i due estremi dell'intervallo. Quali indici vengono trovati?
++ 1 e 3
+- 0 e 4
+- 2 e 3
+- 0 e 3
+- nessuno: la coppia non esiste
+= $1 + 11 = 12$ è troppo grande: via 11. $1 + 7 = 8$ è troppo piccola: via 1. $2 + 7 = 9$: gli elementi sono nelle posizioni 1 e 3. La più insidiosa è «0 e 3»: sono gli estremi della seconda chiamata, che sommano 8.
+
+D: Quante chiamate fa in tutto `fibonacci(5)`, contando la prima, con la definizione ricorsiva che chiama `fibonacci(n - 1)` e `fibonacci(n - 2)` e ha come casi base `n <= 1`?
+N: 15
+= Le chiamate di `fibonacci(n)` sono una, più quelle di `n - 1`, più quelle di `n - 2`: 1 e 1 per i casi base, poi 3, 5, 9 e 15.
+
+D: Quale di queste cose NON è ammessa in una funzione ricorsiva all'esame?
++ un ciclo `for` dentro la funzione
+- due `return`, una nel caso base e una nel passo
+- un parametro puntatore per restituire un secondo risultato
+- una funzione involucro che la chiama
+- una chiamata a un'altra funzione ricorsiva
+= Le regole d'esame vietano i cicli nelle funzioni ricorsive. La più insidiosa è «due `return`»: la regola della `return` unica vale per le funzioni iterative, e nelle slide le funzioni ricorsive ne hanno una per ramo.
+```
+
+## Fonti
+
+- Gli appunti del laboratorio [Lab10](Lab10_ricorsione_2.html), scritti sulle slide «Ricorsione (parte 2)» e sul codice di partenza del laboratorio del canale B di Programmazione I (A.A. 2026/27).
+- Date e avvisi dal Moodle del corso e dal calendario ufficiale del canale B.
+- Il codice è mio, compilato con gcc 16.1 (`-Wall -Werror`) ed eseguito: risultati e numero di chiamate sono quelli stampati dal programma.
+
+
+---
+
 <!-- FILE: contesto_ai/FDA/corso.md -->
 > File: `contesto_ai/FDA/corso.md`
 
@@ -30199,8 +31301,8 @@ Il canale C è partito con le slide "Azzeramento" e "Rappresentazione", in linea
 - gio 10/12, 9–11: sezione 12.1, circuiti sequenziali e macchine a stati finiti. Flip-flop come implementazione della macchina a stati finiti per la memoria di 1 bit. Negli appunti è la lezione 29, scritta prima della lezione.
 - ven 11/12, 11–13: sezione 12.2, automi a stati finiti; sezione 12.3, linguaggi e grammatiche, con particolare riferimento alle grammatiche regolari. Omessi l'esempio 12.3.9 e le grammatiche di Lindenmayer (dalla definizione 12.3.17 in poi). Negli appunti è la lezione 30, scritta prima della lezione.
 - lun 14/12, 9–11: sezione 12.4, equivalenza tra grammatiche regolari e automi non deterministici a stati finiti. Negli appunti è la lezione 31, scritta prima della lezione.
-- gio 17/12, 9–11 (prevista): sezione 12.5, equivalenza tra grammatiche regolari, automi deterministici e automi non deterministici a stati finiti. Negli appunti è la lezione 32, scritta prima della lezione.
-- ven 18/12, 11–13 (prevista): principio del minimo; ripasso sulle lezioni 19–22 del docente (prove per induzione e invarianti); esempio di un quiz su questi argomenti. Negli appunti è la lezione 33, scritta prima della lezione.
+- gio 17/12, 9–11: sezione 12.5, equivalenza tra grammatiche regolari, automi deterministici e automi non deterministici a stati finiti. Negli appunti è la lezione 32, scritta prima della lezione.
+- ven 18/12, 11–13: principio del minimo; ripasso sulle lezioni 19–22 del docente (prove per induzione e invarianti); esempio di un quiz su questi argomenti. Negli appunti è la lezione 33, scritta prima della lezione.
 - ven 08/01/2027, 11–13 (recupero, previsto): ripasso sul capitolo 3.3 dalla 3.3.15 alla fine: relazioni transitive, di ordine parziale e di ordine totale; esempio 3.3.27 sull'intersezione e l'unione di relazioni transitive; relazioni di equivalenza; due quiz sulle proprietà delle relazioni. Omesse le sezioni 3.4, 3.5 e 3.6 e il capitolo 5. Negli appunti è la lezione 34, scritta prima della lezione.
 - lun 11/01/2027, 9–11 (recupero, previsto): simulazione d'esame, con le due simulazioni della pagina d'esame; il docente ricorda che non ci si può preparare facendo solo simulazioni e vecchi compiti. Negli appunti è la lezione 35, scritta prima della lezione.
 
@@ -51252,6 +52354,7 @@ Automi equivalenti | Automi, deterministici o no, che accettano le stesse string
 corso: FDA
 lezione: "32"
 titolo: "Automi deterministici, non deterministici e linguaggi regolari"
+data: 2026-12-17
 docenti: Stefano Berardi
 sopratitolo: Canale B · Lezione 32 · Libro, parte 2, §12.5
 derivazioni: si
@@ -51288,7 +52391,7 @@ genera_html: true
 - Grammatiche regolari, automi deterministici e automi non deterministici descrivono la stessa famiglia di linguaggi: i **linguaggi regolari**.
 
 > [!CANALI]
-> **Canale B.** È la lezione 33 del docente, la 32 di questi appunti, prevista per giovedì 17/12, dalle 9 alle 11. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Sezione 12.5 Equivalenza tra Grammatiche Regolari, Automi deterministici e Automi non-deterministici sempre a stati finiti». Serve la [lezione 31](31_grammatiche_regolari_automi_non_deterministici.html).
+> **Canale B.** È la lezione 33 del docente, la 32 di questi appunti, di giovedì 17/12, dalle 9 alle 11. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Sezione 12.5 Equivalenza tra Grammatiche Regolari, Automi deterministici e Automi non-deterministici sempre a stati finiti». Serve la [lezione 31](31_grammatiche_regolari_automi_non_deterministici.html).
 >
 > **Canali A e C.** Il libro e l'esame sono gli stessi.
 >
@@ -51818,6 +52921,7 @@ Complemento di un linguaggio | L'insieme delle stringhe sullo stesso alfabeto ch
 corso: FDA
 lezione: "33"
 titolo: "Principio del minimo; ripasso di induzione e invarianti"
+data: 2026-12-18
 docenti: Stefano Berardi
 sopratitolo: Canale B · Lezione 33 · Libro, parte 2, §2.5 e ripasso dei §2.4–2.5
 descrizione: >-
@@ -51853,7 +52957,7 @@ genera_html: true
 - **Ripasso**: induzione in tre mosse (base, ipotesi, passo); induzione forte quando serve più del caso precedente; invariante di ciclo in tre controlli (prima del ciclo, dopo un giro, all'uscita).
 
 > [!CANALI]
-> **Canale B.** È la lezione 34 del docente, la 33 di questi appunti, prevista per venerdì 18/12, dalle 11 alle 13: l'ultima prima delle vacanze. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Principio del Minimo. Ripasso sulle Lezioni 19-22, ovvero: prove per induzione e invarianti. Esempio di un quiz su tali argomenti». Le lezioni 19–22 del docente sono, in questi appunti, la [18](18_induzione.html), la [19](19_induzione_forte.html), la [20](20_invarianti_potenza_veloce.html) e la [21](21_invarianti_vettori_somma_zeri.html): il ripasso rimanda lì per i dettagli.
+> **Canale B.** È la lezione 34 del docente, la 33 di questi appunti, di venerdì 18/12, dalle 11 alle 13: l'ultima prima delle vacanze. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Principio del Minimo. Ripasso sulle Lezioni 19-22, ovvero: prove per induzione e invarianti. Esempio di un quiz su tali argomenti». Le lezioni 19–22 del docente sono, in questi appunti, la [18](18_induzione.html), la [19](19_induzione_forte.html), la [20](20_invarianti_potenza_veloce.html) e la [21](21_invarianti_vettori_somma_zeri.html): il ripasso rimanda lì per i dettagli.
 >
 > **Canali A e C.** Il libro e l'esame sono gli stessi.
 >
@@ -56324,6 +57428,278 @@ D: Sul modello della simulazione 1. Una macchina a stati finiti ha i simboli di 
 
 ---
 
+<!-- FILE: contesto_ai/FDA/riassunti/settimana_12.md -->
+> File: `contesto_ai/FDA/riassunti/settimana_12.md`
+
+```yaml
+corso: FDA
+lezione: S12
+tipo: riassunto
+titolo: "Settimana 12: automi non deterministici, linguaggi regolari, principio del minimo"
+data: 2026-12-18
+docenti: Stefano Berardi
+derivazioni: si
+sopratitolo: Riassunto settimanale · Fondamenti dell'Informatica · Canale B · 14/12 – 18/12/2026
+descrizione: >-
+  Riassunto della settimana 12 di Fondamenti dell'Informatica: da automa a grammatica regolare e ritorno, automi
+  non deterministici, costruzione dei sottoinsiemi, linguaggi regolari, principio del minimo, quoziente e resto,
+  ripasso di induzione e invarianti, con le voci delle simulazioni d'esame.
+lede: >-
+  Tre lezioni: le prime due chiudono il capitolo sugli automi mostrando che grammatiche regolari, automi
+  deterministici e automi non deterministici descrivono gli stessi linguaggi; la terza aggiunge il principio del
+  minimo e ripassa induzione e invarianti, che all'esame hanno una domanda fissa.
+materiale: libro
+scheda:
+  Lezioni: "[31](31_grammatiche_regolari_automi_non_deterministici.html) lun 14/12 · [32](32_automi_deterministici_non_deterministici.html) gio 17/12 · [33](33_principio_minimo_ripasso_induzione_invarianti.html) ven 18/12"
+  Libro: Johnsonbaugh, Brookshear, Brylow, parte 2, §12.4–12.5 e §2.5
+  Tempo di ripasso: 45 minuti
+fonte: >-
+  Gli appunti delle lezioni 31, 32 e 33 di Fondamenti dell'Informatica, scritti sul diario del docente e sulle
+  risposte ufficiali alle domande di ripasso del libro; simulazione d'esame 2 del 2023/24
+appunti_html: appunti/FDA/riassunto_settimana_12.html
+genera_html: true
+```
+
+## In breve
+
+- Da un automa si ricava una **grammatica regolare** che genera le stesse stringhe: una produzione per ogni freccia, più una per ogni stato accettante.
+- Nel verso opposto esce un automa **non deterministico**: da uno stato possono partire più frecce con lo stesso simbolo, o nessuna. Accetta una stringa se **almeno un percorso** la legge tutta e finisce in uno stato accettante.
+- Ogni automa non deterministico ha un automa deterministico equivalente, i cui stati sono **insiemi di stati** del primo: è la costruzione dei sottoinsiemi.
+- Quindi grammatiche regolari, automi deterministici e automi non deterministici descrivono la stessa famiglia: i **linguaggi regolari**.
+- **Principio del minimo**: ogni insieme non vuoto di interi non negativi ha un elemento più piccolo. Con questo si dimostra che quoziente e resto esistono.
+- Un **invariante di ciclo** è vero prima del ciclo e dopo ogni giro: la condizione del ciclo e il risultato finale non lo sono.
+
+> [!NOTA] Le lezioni della settimana
+> Nel canale B: lunedì 14/12 la lezione 31, giovedì 17/12 la 32, venerdì 18/12 la 33, l'ultima prima delle vacanze (lezioni 32, 33 e 34 del docente). Le ho scritte prima che si svolgessero, sul diario pubblicato in anticipo. Il libro Pearson non ce l'ho: costruzioni e definizioni vengono dalle risposte ufficiali alle domande di ripasso.
+
+## 31 · Grammatiche regolari e automi non deterministici (lun 14/12)
+
+Un automa e una grammatica regolare sono due modi di scrivere la stessa cosa, e si passa dall'uno all'altra con una regola meccanica.
+
+**Da automa a grammatica.** Gli stati diventano i non terminali, e lo stato iniziale è il simbolo di partenza.
+
+| Nell'automa | Nella grammatica |
+|---|---|
+| una freccia con il simbolo `x` dallo stato $S$ allo stato $S'$ | la produzione $S \to xS'$ |
+| uno stato accettante $S$ | la produzione $S \to \lambda$ |
+
+Una derivazione ricalca un percorso: a ogni passo si scrive un simbolo e si cambia stato, e ci si può fermare solo in uno stato accettante.
+
+**Da grammatica ad automa.** Qui c'è un intoppo. Se la grammatica ha $S \to aS$ e $S \to aB$, dallo stato $S$ partono **due** frecce con `a`. E se per un simbolo non c'è nessuna produzione, la freccia manca. Un automa così si chiama **non deterministico**: per ogni stato e simbolo la funzione di stato successivo dà un **insieme** di stati, che può essere vuoto.
+
+**Quando accetta.** Un automa non deterministico accetta una stringa se **esiste** un percorso che la legge tutta e finisce in uno stato accettante. Per deciderlo non si provano i percorsi uno per uno: si tiene, simbolo dopo simbolo, l'insieme degli stati in cui ci si potrebbe trovare.
+
+L'automa con tre stati che accetta le stringhe che finiscono con `ab`: da `0` con `a` si va in `0` oppure in `1`, da `0` con `b` si resta in `0`, da `1` con `b` si va in `2`, che è accettante. Sulla stringa `aab`:
+
+| Letto finora | niente | `a` | `aa` | `aab` |
+|---|---|---|---|---|
+| Stati possibili | 0 | 0, 1 | 0, 1 | 0, 2 |
+
+Alla fine tra gli stati possibili c'è `2`: la stringa è accettata.
+
+**La produzione che finisce senza non terminale.** Una produzione come $B \to b$ non dice in che stato andare. Si aggiunge uno stato nuovo `F`, accettante, e la freccia `b` da $B$ va lì.
+
+::: prova Lo stesso automa legge `aba`. Quali sono gli stati possibili alla fine? La stringa è accettata?
+Dopo `a`: 0 e 1. Dopo `ab`: 0 e 2. Dopo `aba`: da 0 si va in 0 e 1, da 2 non parte niente. Restano 0 e 1: nessuno è accettante, la stringa non è accettata.
+:::
+
+> [!RICORDA]
+> - Freccia `x` da $S$ a $S'$: produzione $S \to xS'$. Stato accettante: $S \to \lambda$.
+> - Non deterministico: più frecce uguali da uno stato, o nessuna.
+> - Accetta se almeno un percorso arriva in uno stato accettante: si seguono gli insiemi di stati possibili.
+
+## 32 · Da non deterministico a deterministico (gio 17/12)
+
+Gli insiemi di stati possibili della tabella di prima sono gli stati di un altro automa, che è deterministico.
+
+**La costruzione dei sottoinsiemi.**
+
+1. Lo stato iniziale è l'insieme con il solo stato iniziale.
+2. Da un insieme, leggendo un simbolo, si va nell'insieme di tutti gli stati raggiungibili da qualcuno dei suoi.
+3. Un insieme è accettante se contiene **almeno uno** stato accettante.
+4. Si aggiunge una riga per ogni insieme nuovo che compare, finché non ne compaiono più.
+
+Per l'automa delle stringhe che finiscono con `ab`:
+
+| Insieme | con `a` | con `b` | Accettante? |
+|---|---|---|---|
+| $\{0\}$ | $\{0, 1\}$ | $\{0\}$ | no |
+| $\{0, 1\}$ | $\{0, 1\}$ | $\{0, 2\}$ | no |
+| $\{0, 2\}$ | $\{0, 1\}$ | $\{0\}$ | sì |
+
+Con tre stati gli insiemi possibili sarebbero otto, ma ne servono tre: solo quelli **raggiungibili** dallo stato iniziale.
+
+**L'insieme vuoto** compare quando da nessuno stato dell'insieme parte la freccia giusta. È uno stato come gli altri: non è accettante, e ogni simbolo lo riporta su se stesso. Si chiama stato pozzo.
+
+**Il teorema.** Un linguaggio è **regolare** esattamente quando c'è un automa a stati finiti che lo accetta. Non importa se l'automa è deterministico o no: dall'uno si passa all'altro.
+
+I tipi di linguaggio stanno uno dentro l'altro.
+
+```grafico
+titolo: I tre tipi di linguaggio, uno dentro l'altro. Un linguaggio regolare è anche libero dal contesto e dipendente dal contesto; il contrario non vale
+x: 0 12
+y: 0 7
+assi: no
+griglia: no
+proporzioni: libere
+poligono: 0.3 0.3 11.7 0.3 11.7 6.7 0.3 6.7 | grigio
+poligono: 1.3 0.8 10.7 0.8 10.7 5.2 1.3 5.2 | blu
+poligono: 2.3 1.3 9.7 1.3 9.7 3.7 2.3 3.7 | verde | tenue
+testo: 6 5.95 | grigio | "dipendenti dal contesto"
+testo: 6 4.45 | blu | "liberi dal contesto"
+testo: 6 2.5 | verde | "regolari"
+```
+
+::: prova Nella tabella, in quale insieme porta la stringa `abab` partendo da $\{0\}$? È accettata?
+$\{0\}$, poi con `a` in $\{0, 1\}$, con `b` in $\{0, 2\}$, con `a` in $\{0, 1\}$, con `b` in $\{0, 2\}$. È accettante: la stringa finisce con `ab`.
+:::
+
+> [!RICORDA]
+> - Stati del deterministico: insiemi di stati. Accettante se ne contiene almeno uno accettante.
+> - Si scrivono solo gli insiemi raggiungibili.
+> - Regolare vuol dire accettato da un automa a stati finiti, e anche generato da una grammatica regolare.
+> - Regolare è anche libero dal contesto e dipendente dal contesto.
+
+## 33 · Principio del minimo, induzione e invarianti (ven 18/12)
+
+L'ultima lezione prima delle vacanze aggiunge un principio e ripassa due argomenti di novembre.
+
+**Il principio del minimo.** Ogni insieme non vuoto di interi non negativi ha un elemento più piccolo di tutti gli altri. Non vale dappertutto: gli interi con il segno scendono senza fermarsi, e nemmeno le frazioni positive hanno un minimo, perché ogni frazione ha la sua metà.
+
+**Quoziente e resto.** Prendi un intero $n$ e un intero positivo $d$. Esistono, e sono unici, un quoziente $q$ e un resto $r$ con $n = dq + r$. Il resto sta tra 0 e $d - 1$. Il resto è il minimo dei numeri non negativi che si ottengono togliendo $d$ più volte: per 23 e 5 la lista è 23, 18, 13, 8, 3, e il minimo è 3.
+
+**Il minimo controesempio.** Per dimostrare che una proprietà vale per tutti i naturali si suppone che fallisca per qualcuno, e si prende **il più piccolo** per cui fallisce. Poi si arriva a una contraddizione, usando il fatto che per i numeri più piccoli vale. È l'induzione forte letta al contrario.
+
+**Ripasso: induzione.** Tre mosse: caso base, ipotesi per $n$, passo a $n + 1$. Si usa l'induzione **forte** quando il passo ha bisogno di un caso più indietro di quello subito prima; allora servono tanti casi base quanti i passi indietro.
+
+**Ripasso: invarianti.** Un invariante di ciclo è un'affermazione vera prima del ciclo e dopo ogni giro. Per il programma della simulazione d'esame 2, con `i=1`, `s=0`, il ciclo `while(i < n){ s=s+i; i++ }` e poi `s=s+i`, con $n = 4$:
+
+| Giri fatti | `i` | `s` |
+|---|---|---|
+| 0 | 1 | 0 |
+| 1 | 2 | 1 |
+| 2 | 3 | 3 |
+| 3 | 4 | 6 |
+
+Sono invarianti `i>=1` e `s==1+...+(i-1)`. Non lo sono `i<n`, falsa dopo l'ultimo giro, e `s==1+...+i`, falsa già prima del primo.
+
+::: prova Nella tabella, l'affermazione `s < i * i` è vera in tutte le righe? Basta per dire che è un invariante?
+È vera nelle quattro righe: 0 è minore di 1, 1 di 4, 3 di 9, 6 di 16. Ma la tabella è per un solo valore di `n`: per dirlo invariante bisogna ragionare sul corpo del ciclo, per ogni `n`.
+:::
+
+> [!RICORDA]
+> - Principio del minimo: solo per insiemi non vuoti di interi non negativi.
+> - Quoziente e resto: $n = dq + r$ con il resto da 0 a $d - 1$.
+> - Invariante: vero dopo 0 giri, dopo ogni giro e all'uscita. La condizione del ciclo non lo è.
+
+## Verso l'esame
+
+- Sugli automi le simulazioni del 2023/24 non chiedono di fare le costruzioni: chiedono di che **tipo** è il linguaggio di un automa. Regolare, e quindi anche libero dal contesto e dipendente dal contesto.
+- **«Seleziona gli invarianti»** è una domanda fissa: tabella con un valore piccolo, controllo sulla riga «0 giri» e sull'ultima.
+- Una voce di teoria sull'**induzione forte** c'è nella simulazione 1. Il principio del minimo, nelle simulazioni che ho, non compare.
+- Le lezioni riprendono l'8 gennaio con il ripasso sulle relazioni e l'11 gennaio con la simulazione d'esame.
+
+## Domande di ripasso
+
+::: domanda Come si ricava una grammatica regolare da un automa?
+Una produzione $S \to xS'$ per ogni freccia `x` da $S$ a $S'$, e $S \to \lambda$ per ogni stato accettante $S$.
+:::
+
+::: domanda Quando un automa non deterministico accetta una stringa?
+Quando esiste almeno un percorso che la legge tutta e finisce in uno stato accettante.
+:::
+
+::: domanda Quali sono gli stati dell'automa deterministico nella costruzione dei sottoinsiemi?
+Gli insiemi di stati dell'automa non deterministico raggiungibili dall'insieme iniziale. Sono accettanti quelli che contengono almeno uno stato accettante.
+:::
+
+::: domanda Quando un linguaggio è regolare?
+Quando esiste un automa a stati finiti che lo accetta, o una grammatica regolare che lo genera.
+:::
+
+::: domanda Per quali insiemi vale il principio del minimo?
+Per gli insiemi non vuoti di interi non negativi.
+:::
+
+::: domanda Perché la condizione del ciclo non è un invariante?
+Perché dopo l'ultimo giro è falsa: è per questo che il ciclo si ferma.
+:::
+
+## Quiz d'esame
+
+Le prime due domande usano voci vere della simulazione d'esame 2 del 2023/24, diverse da quelle dei quiz delle lezioni. Le altre sei sono sul modello: nelle simulazioni che ho, su questi argomenti non ci sono altre domande. Le risposte sono ricontrollate con un programma.
+
+```quiz
+D: Simulazione d'esame 2 del 2023/24, «seleziona gli invarianti». Nel programma con `i=1`, `s=0`, il ciclo `while(i < n){ s=s+i; i++ }` e poi `s=s+i`, l'affermazione `s==1+...+n` è un invariante del ciclo?
++ no: diventa vera solo dopo l'istruzione che segue il ciclo
+- sì: è il risultato del programma
+- sì, ma solo dopo il primo giro
+- no: è falsa anche quando il programma è finito
+- sì: `s` cresce a ogni giro fino a quel valore
+= Con `n` uguale a 4, prima del primo giro `s` vale 0 e la somma vale 10. La più insidiosa è «sì: è il risultato del programma»: il risultato è vero alla fine, un invariante deve essere vero dopo ogni numero di giri.
+
+D: Simulazione d'esame 2 del 2023/24, stessa domanda. L'affermazione `i==n` è un invariante del ciclo?
++ no: con `n` uguale a 4, prima del primo giro `i` vale 1
+- sì: all'uscita dal ciclo `i` vale `n`
+- sì: `i` cresce di uno a ogni giro
+- no: `i` supera `n` durante il ciclo
+- sì, ma solo se `n` è positivo
+= Un invariante deve valere anche dopo zero giri, per ogni `n`. La più insidiosa è «sì: all'uscita dal ciclo `i` vale `n`»: per `n` da 1 in su è vero, ma è quello che succede alla fine, non a ogni giro. `i` non supera mai `n`.
+
+D: (Sul modello.) L'automa non deterministico ha gli stati `0`, `1`, `2`, con $f(0, a) = \{0, 1\}$, $f(0, b) = \{0\}$, $f(1, b) = \{2\}$ e nessun'altra freccia. Lo stato iniziale è `0`, quello accettante è `2`. Quanti stati raggiungibili ha l'automa deterministico della costruzione dei sottoinsiemi?
++ 3
+- 8
+- 2
+- 4
+- 7
+= Sono $\{0\}$, $\{0, 1\}$ e $\{0, 2\}$: da questi tre non si esce. La più insidiosa è 8, il numero di tutti i sottoinsiemi di tre stati: sono il massimo possibile, ma si scrivono solo quelli raggiungibili.
+
+D: (Sul modello.) Nello stesso automa, quanto vale $f'(\{0, 2\}, a)$ nell'automa deterministico?
++ $\{0, 1\}$
+- $\{0\}$
+- $\{1\}$
+- l'insieme vuoto
+- $\{0, 1, 2\}$
+= Da `0` con `a` si va in `0` e in `1`; da `2` non parte niente. L'unione è $\{0, 1\}$. La più insidiosa è l'insieme vuoto: uno stato senza frecce non svuota l'insieme, semplicemente non aggiunge niente.
+
+D: (Sul modello.) Nello stesso automa deterministico, quali insiemi sono accettanti?
++ solo $\{0, 2\}$
+- $\{0, 1\}$ e $\{0, 2\}$
+- nessuno, perché l'insieme $\{2\}$ non è raggiungibile
+- solo $\{0\}$
+- tutti e tre
+= È accettante un insieme che contiene almeno uno stato accettante, e `2` sta solo in $\{0, 2\}$. La più insidiosa è «nessuno»: non serve che l'insieme sia fatto solo di stati accettanti.
+
+D: (Sul modello.) L'automa deterministico appena costruito ha tre stati, uno accettante, e per ogni stato una freccia `a` e una freccia `b`. Quante produzioni ha la grammatica regolare che se ne ricava?
+N: 7
+= Una produzione per ogni freccia, e le frecce sono 6; più una produzione verso λ per lo stato accettante.
+
+D: (Sul modello.) Quale di questi insiemi NON ha un elemento minimo?
++ gli interi minori di 10
+- i numeri naturali pari
+- i numeri naturali maggiori di 1000
+- i resti possibili nella divisione per 7
+- i numeri naturali che sono quadrati
+= Gli interi minori di 10 comprendono i negativi e scendono senza fermarsi: 9, 8, e poi $-1$, $-2$, sempre più giù. Gli altri quattro sono insiemi non vuoti di interi non negativi. La più insidiosa è «i numeri naturali maggiori di 1000»: non hanno un massimo, ma il minimo c'è, ed è 1001.
+
+D: (Sul modello.) Secondo il teorema di quoziente e resto, quali sono quoziente e resto della divisione di $-7$ per 3?
++ quoziente $-3$, resto 2
+- quoziente $-2$, resto $-1$
+- quoziente $-2$, resto 1
+- quoziente $-3$, resto $-2$
+- quoziente 2, resto 1
+= Il resto deve stare tra 0 e 2: $-7 = 3 \cdot (-3) + 2$. La più insidiosa è «quoziente $-2$, resto $-1$»: il conto torna, ed è quello che fanno `/` e `%` in C, ma il resto è negativo, e per il teorema deve stare tra 0 e 2.
+```
+
+## Fonti
+
+- Gli appunti delle lezioni [31](31_grammatiche_regolari_automi_non_deterministici.html), [32](32_automi_deterministici_non_deterministici.html) e [33](33_principio_minimo_ripasso_induzione_invarianti.html), scritti sul diario del docente e sulle risposte ufficiali alle domande di ripasso dei §12.4, §12.5 e §2.5 del libro (Johnsonbaugh, Brookshear, Brylow).
+- Simulazione d'esame 2 del 2023/24, da una copia svolta a mano: il programma della domanda «seleziona gli invarianti» e le sue voci. Le simulazioni 2026/27 non le ho.
+- La costruzione dei sottoinsiemi, gli invarianti e la divisione sono stati ricontrollati con un programma.
+
+
+---
+
 <!-- FILE: contesto_ai/MDAG/corso.md -->
 > File: `contesto_ai/MDAG/corso.md`
 
@@ -56483,6 +57859,8 @@ Le lezioni seguono il libro di Andrea Mori e gli argomenti indicati per il canal
 | D25 | Congruenze lineari e criteri di divisibilità | cap. 7, pp. 143–147 | `lezioni/D25_congruenze_lineari_criteri_divisibilita.md` · HTML: `appunti/MDAG/D25_congruenze_lineari_criteri_divisibilita.html` | congruenze lineari, caso del coefficiente invertibile, risolubilità (teorema 7.22), metodo «dividi per il massimo comun divisore», numero delle soluzioni modulo $N$ e modulo $N/d$, congruenze di secondo grado (nota 7.23), criteri di divisibilità per 2, 3, 5, 9, 10, 11 (proposizione 7.26); appelli del 03/02/2026 e del 10/09/2026, quiz del 2021–25. Argomento scelto dal libro: il diario dell'anno scorso finisce alla lezione 24 |
 | D26 | Gruppi ciclici | cap. 6, pp. 124–127; cap. 7, pp. 134–135 e 142 | `lezioni/D26_gruppi_ciclici.md` · HTML: `appunti/MDAG/D26_gruppi_ciclici.html` | gruppo ciclico e generatore (definizione 6.23), criterio dell'elemento di periodo massimo, ciclico implica commutativo, gruppi commutativi non ciclici ($\mathbb{Z}_8^\times$, $\mathbb{Z}_2 \times \mathbb{Z}_2$, $\mathbb{Z} \times \mathbb{Z}$), gruppi di ordine primo, i gruppi ciclici come copie di $\mathbb{Z}$ o di $\mathbb{Z}_N$ (proposizioni 7.6 e 7.7), prodotti $\mathbb{Z}_a \times \mathbb{Z}_b$ (nota 7.19); appelli dell'08/09/2025 e del 01/07/2026, riepilogo 2018. Argomento scelto da me dal libro |
 | D27 | Generatori e sottogruppi dei gruppi ciclici | cap. 6, pp. 124–127; cap. 7, pp. 134–135 | `lezioni/D27_generatori_sottogruppi_ciclici.md` · HTML: `appunti/MDAG/D27_generatori_sottogruppi_ciclici.html` | generatori di $\mathbb{Z}_N$ e loro numero $\varphi(N)$, periodo di una classe $N / \mathrm{MCD}(k, N)$, periodo e generatori in un gruppo ciclico qualsiasi, tutti i generatori di $\mathbb{Z}_p^\times$, sottogruppi di un gruppo ciclico (uno per ogni divisore), omomorfismi da un gruppo ciclico (proposizione 6.25) e formule $x \mapsto ax$ tra classi resto; quiz dal 14/01/2025 al 10/09/2026, problema 2 del 03/02/2026. Argomento scelto da me dal libro |
+| D28 | Un appello svolto, i due problemi | ripasso dei cap. 4, 6 e 7 | `lezioni/D28_appello_svolto_problemi.md` · HTML: `appunti/MDAG/D28_appello_svolto_problemi.html` | struttura dello scritto e punteggi; problema 1 dell'08/06/2026 (algoritmo di Euclide e identità di Bézout per 1392 e 120, equazioni $1392x + 120y = c$, congruenza $1392x \equiv 24^{46} \pmod{120}$ in quattro mosse, con la svista della soluzione ufficiale); problema 2 (omomorfismo $[a]_{30} \mapsto [2^a]_7$: ben definito, nucleo, immagine, immagine e controimmagine di un insieme); versioni B, C e D nei quiz e negli esercizi. Argomento scelto da me |
+| D29 | Un appello svolto, il quiz | ripasso dei cap. 1–7 | `lezioni/D29_appello_svolto_quiz.md` · HTML: `appunti/MDAG/D29_appello_svolto_quiz.html` | le dieci domande del quiz dell'08/06/2026, versione 1, una per una: multipli e insiemi, prodotto cartesiano, composizione di tre funzioni, parole, tipo di una potenza, periodi possibili da $\sigma^{10} = \sigma^{-2}$, ultima cifra di una somma di fattoriali, classe che non genera $\mathbb{Z}_{102}$, classi invertibili di $\mathbb{Z}_{88}$, congruenza con una sola soluzione; domande vere delle versioni 2, 3 e 4. Scritta prima della lezione del 21/12; argomento scelto da me |
 
 ## Algebra lineare e Geometria (parte 2, modB)
 
@@ -73267,6 +74645,1089 @@ Buona definizione | Una formula sulle classi è ben definita se dà lo stesso ri
 - Quiz degli appelli di Matematica Discreta: 14/01/2025 (domanda 7), 04/02/2025 (domanda 9), 06/06/2025 (domanda 10, versioni 1, 2 e 3), 07/07/2025 (domanda 8), 13/01/2026 (domanda 7, quattro versioni), 03/02/2026 (domanda 10, versioni 1 e 3), 08/06/2026 (domanda 8, versioni 1 e 2), 01/07/2026 (domanda 7), 10/09/2026 (domanda 8). Problemi: 13/01/2026 (problema 2, punto b, versione A), 03/02/2026 (problema 2, punto b, versioni A, B, C e D, con le soluzioni ufficiali).
 - La regola del periodo con il massimo comun divisore, il teorema sui sottogruppi di un gruppo ciclico e la condizione sull'immagine del generatore non sono enunciati nel libro in questa forma: li ho ricavati dalle congruenze lineari e dal teorema sui sottogruppi di $\mathbb{Z}$, e li ho ricontrollati con un programma su tutti i gruppi usati negli esempi.
 - L'argomento della lezione l'ho scelto io dal libro: gli argomenti svolti in aula non li ho.
+
+
+---
+
+<!-- FILE: contesto_ai/MDAG/lezioni/D28_appello_svolto_problemi.md -->
+> File: `contesto_ai/MDAG/lezioni/D28_appello_svolto_problemi.md`
+
+```yaml
+corso: MDAG
+modulo: MD
+lezione: D28
+titolo: Un appello svolto, i due problemi
+data: 2026-12-18
+docenti: Andrea Mori, Ignazio Longhi e Lea Terracini
+sopratitolo: Parte 1 (modA) · Matematica Discreta · Canali A, B e C · Lezione D28
+descrizione: >-
+  Appunti della lezione D28 di Matematica Discreta (MDAG, parte 1, canali A, B e C): i due problemi dell'appello
+  dell'08/06/2026 svolti per intero, con massimo comun divisore, identità di Bézout, equazioni con soluzioni intere,
+  una congruenza con una potenza, un omomorfismo tra classi resto con nucleo, immagine e controimmagine.
+lede: >-
+  I problemi dello scritto valgono 22 punti su 32 e mettono in fila sempre gli stessi conti. Qui c'è un appello vero,
+  quello dell'8 giugno 2026, svolto riga per riga come va scritto sul foglio, con le altre tre versioni da fare da
+  soli.
+materiale: libro
+scheda:
+  Libro: A. Mori, Lezioni di Matematica Discreta, capitoli 4, 6 e 7 (ripasso)
+  Docenti: Andrea Mori (canale B), Ignazio Longhi e Lea Terracini (canali A e C) · A.A. 2026/27
+  Tempo di studio: 1 ora e mezza
+fonte: >-
+  Appello di Matematica Discreta dell'08/06/2026: problemi 1 e 2 nelle versioni A, B, C e D, con la soluzione
+  ufficiale della versione A; A. Mori, Lezioni di Matematica Discreta (testo del canale B), capitoli 4, 6 e 7;
+  regole d'esame di MDAG
+appunti_html: appunti/MDAG/D28_appello_svolto_problemi.html
+genera_html: true
+```
+
+## In breve
+
+- Lo scritto ha un quiz da 10 punti e **due problemi da 11 punti**, ognuno diviso in tre domande. I problemi si correggono solo con almeno 6 punti nel quiz.
+- Il primo problema dell'8 giugno 2026 è una catena: massimo comun divisore con l'algoritmo di Euclide, identità di Bézout, due equazioni da risolvere con numeri interi, una congruenza. Ogni punto usa il risultato di quello prima.
+- Il secondo problema è su un omomorfismo che manda una classe resto in una potenza: va mostrato che la formula ha senso, poi si trovano nucleo, immagine e controimmagine.
+- In tutti e due il conto che decide è **il periodo di una classe** oppure **il massimo comun divisore**: trovato quello, il resto è scrittura.
+- Nella soluzione ufficiale del punto 3 del primo problema c'è una svista: la risposta giusta è un'altra, e si controlla in una riga.
+
+> [!CANALI]
+> Matematica Discreta ha **lo stesso programma e la stessa prova d'esame** nei canali A, B e C: questi appunti valgono per tutti e tre. Nel canale B è la lezione di venerdì 18/12/2026, dalle 9 alle 11, con Andrea Mori.
+>
+> **Che cosa non so.** Gli argomenti di questa lezione non li ho: il diario dell'anno scorso finisce alla lezione 24, e il libro è finito con la [D27](D27_generatori_sottogruppi_ciclici.html). Per le ultime ore ho scelto io di svolgere un appello intero: qui i due problemi, nella [D29](D29_appello_svolto_quiz.html) il quiz dello stesso giorno. Se in aula si è fatto altro, questa pagina resta un ripasso per lo scritto.
+>
+> **Che cosa serve.** Niente di nuovo. Ogni punto rimanda alla lezione dove il metodo è spiegato: [D15](D15_algoritmo_euclide_bezout.html), [D25](D25_congruenze_lineari_criteri_divisibilita.html), [D23](D23_omomorfismi_nucleo.html), [D24](D24_omomorfismi_classi_resto_rsa.html).
+
+## Com'è fatto lo scritto
+
+Lo scritto dura due ore e ha due parti, consegnate insieme.
+
+| Parte | Che cos'è | Punti |
+|---|---|---|
+| Quiz | 10 domande, 5 risposte, una giusta | 1 per risposta giusta, 10 in tutto |
+| Problema 1 | tre domande a risposta aperta | 11 |
+| Problema 2 | tre domande a risposta aperta | 11 |
+
+Si passa con 18 punti su 32. Con meno di 6 nel quiz i problemi non vengono nemmeno letti.
+
+Sul foglio dei problemi c'è scritto «motivando adeguatamente le risposte»: il numero finale da solo non prende tutti i punti. Servono i passaggi e una frase che dice quale fatto stai usando. In compenso non serve calcolare potenze, fattoriali e coefficienti binomiali: si lasciano scritti.
+
+Le domande di un problema sono quasi sempre **in catena**. Nel primo problema di questo appello il massimo comun divisore del punto 1 serve nel punto 2 e nel punto 3. Chi sbaglia il primo conto si porta dietro l'errore: conviene ricontrollarlo subito.
+
+::: prova Hai 7 punti nel quiz. Quanti punti ti servono dai due problemi per passare?
+Almeno 11, perché $7 + 11 = 18$. È un problema intero, oppure metà di ciascuno.
+:::
+
+> [!RICORDA]
+> - Quiz 10 punti, due problemi da 11: si passa con 18, e servono almeno 6 nel quiz.
+> - Nei problemi contano i passaggi e la frase che li giustifica.
+> - Le domande sono in catena: ricontrolla il primo risultato prima di andare avanti.
+
+## Problema 1, punto 1: massimo comun divisore e Bézout
+
+Il testo del primo punto, che vale 3 punti: «Calcolare il massimo comun divisore di 1392 e 120 e esprimerlo con l'identità di Bézout».
+
+**In pratica chiede** due cose: il numero più grande che divide tutti e due, e due interi che, moltiplicati per 1392 e per 120 e sommati, danno proprio quel numero. Il metodo è quello della [D15](D15_algoritmo_euclide_bezout.html): le divisioni in discesa, poi la risalita.
+
+**La discesa.** Divido il più grande per il più piccolo, poi il divisore per il resto, finché il resto è zero.
+
+| Divisione | Quoziente | Resto |
+|---|---|---|
+| 1392 diviso 120 | 11 | 72 |
+| 120 diviso 72 | 1 | 48 |
+| 72 diviso 48 | 1 | 24 |
+| 48 diviso 24 | 2 | 0 |
+
+L'ultimo resto diverso da zero è 24: è il massimo comun divisore.
+
+**La risalita.** Parto dalla penultima riga, quella che ha 24 come resto, e sostituisco i resti uno alla volta tornando indietro. Ogni riga della tabella, letta al contrario, dice come scrivere un resto: per esempio $72 = 1392 - 11 \cdot 120$.
+
+1. $24 = 72 - 48$
+2. $= 72 - (120 - 72)$, perché 48 è 120 meno 72
+3. $= 2 \cdot 72 - 120$
+4. $= 2 \cdot (1392 - 11 \cdot 120) - 120$, perché 72 è 1392 meno 11 volte 120
+5. $= 2 \cdot 1392 - 23 \cdot 120$
+
+L'identità di Bézout è $24 = 2 \cdot 1392 - 23 \cdot 120$.
+
+**Il controllo**, che sul foglio costa dieci secondi: $2 \cdot 1392 = 2784$ e $23 \cdot 120 = 2760$. La differenza è 24.
+
+> [!TRAPPOLA] Nella risalita non si fanno i conti
+> I resti 72 e 48 vanno lasciati come lettere finché non li hai sostituiti. Se scrivi $2 \cdot 72 = 144$ perdi il 72, e non puoi più rimpiazzarlo con la riga di sopra. Si raccoglie, non si calcola.
+
+::: prova Nella versione D i numeri sono 1287 e 165. Trova il massimo comun divisore e l'identità di Bézout.
+Discesa: $1287 = 7 \cdot 165 + 132$, poi $165 = 1 \cdot 132 + 33$, poi $132 = 4 \cdot 33$. Il massimo comun divisore è 33. Risalita: $33 = 165 - 132 = 165 - (1287 - 7 \cdot 165) = 8 \cdot 165 - 1287$. Controllo: $8 \cdot 165 = 1320$, e $1320 - 1287 = 33$.
+:::
+
+> [!RICORDA]
+> - Discesa: divisioni una dopo l'altra, il massimo comun divisore è l'ultimo resto non nullo.
+> - Risalita: dalla penultima riga all'indietro, sostituendo i resti senza fare i prodotti.
+> - Alla fine controlla l'identità con i numeri.
+
+## Problema 1, punto 2: due equazioni con soluzioni intere
+
+Il secondo punto vale 4 punti e usa subito il risultato del primo: «Dire se le equazioni $1392x + 120y = 10$ e $1392x + 120y = 72$ ammettono soluzioni intere, e in caso affermativo determinarne una».
+
+Il lato sinistro, con $x$ e $y$ interi, è sempre un multiplo di 24: 1392 e 120 lo sono tutti e due, quindi lo è ogni loro combinazione. Da qui la regola della [D15](D15_algoritmo_euclide_bezout.html): un'equazione di questo tipo ha soluzioni intere **esattamente quando** il massimo comun divisore dei due coefficienti divide il numero a destra.
+
+**Prima equazione.** A destra c'è 10, che non è un multiplo di 24. Non ci sono soluzioni intere, e la risposta finisce qui: basta scrivere il motivo.
+
+**Seconda equazione.** A destra c'è 72, che è $3 \cdot 24$. Le soluzioni ci sono, e una si costruisce dall'identità di Bézout moltiplicando tutto per 3:
+
+1. $24 = 2 \cdot 1392 - 23 \cdot 120$
+2. $72 = 6 \cdot 1392 - 69 \cdot 120$
+
+Una soluzione è $x = 6$, $y = -69$. Il testo ne chiede una sola: non serve la formula per tutte.
+
+> [!TRAPPOLA] Il segno di y
+> Nell'identità c'è un meno davanti a 23. Nell'equazione il segno è un più, quindi il meno va dentro la $y$: la soluzione è $y = -69$, non 69.
+
+::: prova Nella versione D le equazioni sono $1287x + 165y = 22$ e $1287x + 165y = 99$. Quale ha soluzioni intere? Trovane una.
+Il massimo comun divisore è 33. Non divide 22: la prima non ha soluzioni. Divide 99, che è $3 \cdot 33$: dalla identità $33 = 8 \cdot 165 - 1287$, moltiplicando per 3, viene $99 = 24 \cdot 165 - 3 \cdot 1287$. Una soluzione è $x = -3$, $y = 24$.
+:::
+
+> [!RICORDA]
+> - Soluzioni intere: solo se il massimo comun divisore divide il numero a destra.
+> - Se lo divide $k$ volte, moltiplica l'identità di Bézout per $k$.
+> - Se non lo divide, scrivi il motivo e passa oltre.
+
+## Problema 1, punto 3: la congruenza con la potenza
+
+Il terzo punto vale 4 punti e ha un numero che spaventa: «Risolvere la congruenza $1392x \equiv 24^{46} \pmod{120}$».
+
+La potenza non va calcolata. È lì proprio per obbligarti a semplificare prima. Il metodo è quello della [D25](D25_congruenze_lineari_criteri_divisibilita.html) in quattro mosse.
+
+**Mossa 1: ci sono soluzioni?** Il massimo comun divisore tra il coefficiente 1392 e il modulo 120 è ancora 24, quello del punto 1. Il numero a destra è una potenza di 24, quindi è un multiplo di 24. Le soluzioni ci sono, e modulo 120 sono 24.
+
+**Mossa 2: divido tutto per 24**, coefficiente, numero a destra e modulo.
+
+| | Prima | Dopo |
+|---|---|---|
+| Coefficiente | 1392 | 58 |
+| Numero a destra | $24^{46}$ | $24^{45}$ |
+| Modulo | 120 | 5 |
+
+Dividere una potenza per la sua base toglie uno all'esponente. La congruenza è diventata $58x \equiv 24^{45} \pmod 5$.
+
+**Mossa 3: riduco modulo 5.** 58 dà resto 3. 24 dà resto 4, che è come dire $-1$: e $-1$ elevato a un esponente dispari resta $-1$. Quindi $24^{45}$ è congruo a $-1$, cioè a 4. La congruenza è $3x \equiv 4 \pmod 5$.
+
+**Mossa 4: moltiplico per l'inverso.** L'inverso di 3 modulo 5 è 2, perché $3 \cdot 2 = 6$ dà resto 1. Moltiplico i due lati per 2: $x \equiv 8$, cioè $x \equiv 3 \pmod 5$.
+
+**La risposta.** Le soluzioni sono gli interi che danno resto 3 nella divisione per 5. Modulo 120 sono le 24 classi di 3, 8, 13, e così via fino a 118.
+
+```grafico
+titolo: Le soluzioni sulla retta dei numeri, da 0 a 20. Sono i punti verdi, uno ogni cinque, a partire da 3. Modulo 120 ce ne sono 24
+x: -1 21
+y: -1.6 1.8
+assi: no
+griglia: no
+proporzioni: libere
+segmento: 0 0 20 0 | grigio
+punto: 0 0 | grigio
+punto: 5 0 | grigio
+punto: 10 0 | grigio
+punto: 15 0 | grigio
+punto: 20 0 | grigio
+punto: 3 0 | verde
+punto: 8 0 | verde
+punto: 13 0 | verde
+punto: 18 0 | verde
+testo: 0 -0.8 | grigio | "0"
+testo: 5 -0.8 | grigio | "5"
+testo: 10 -0.8 | grigio | "10"
+testo: 15 -0.8 | grigio | "15"
+testo: 20 -0.8 | grigio | "20"
+testo: 3 0.9 | verde | "3"
+testo: 8 0.9 | verde | "8"
+testo: 13 0.9 | verde | "13"
+testo: 18 0.9 | verde | "18"
+```
+
+**Il controllo.** Provo $x = 3$ nella congruenza di partenza. A sinistra: $1392 \cdot 3 = 4176$, che diviso per 120 dà resto 96. A destra: $24^2 = 576$ dà resto 96, $24^3$ dà di nuovo 24, e così via alternando: gli esponenti pari danno 96. I due lati coincidono.
+
+> [!TRAPPOLA] La svista della soluzione ufficiale
+> La soluzione pubblicata arriva correttamente a $3x \equiv -1 \pmod 5$, poi scrive che l'inverso di 3 modulo 5 è 3 e conclude $x \equiv 2$. L'inverso di 3 è 2, e la conclusione giusta è $x \equiv 3$. Si vede dal controllo: con $x = 2$ il lato sinistro è $2784$, che dà resto 24 e non 96. Le quattro mosse sono le stesse: cambia solo l'ultimo conto.
+
+::: prova Nella versione D la congruenza è $1287x \equiv 33^{44} \pmod{165}$, e il massimo comun divisore è 33. Risolvila.
+Divido per 33: $39x \equiv 33^{43} \pmod 5$. 39 dà resto 4, cioè $-1$. 33 dà resto 3, e le potenze di 3 modulo 5 si ripetono ogni 4: $3^{43}$ è come $3^3 = 27$, che dà resto 2. Quindi $-x \equiv 2$, cioè $x \equiv 3 \pmod 5$. Modulo 165 le soluzioni sono 33.
+:::
+
+> [!RICORDA]
+> - Prima domanda: il massimo comun divisore tra coefficiente e modulo divide il numero a destra?
+> - Si divide tutto per quel numero, modulo compreso. Una potenza perde uno all'esponente.
+> - Le potenze si riducono prima modulo il nuovo modulo: spesso la base diventa 1 o $-1$.
+> - Il controllo con un numero trova gli errori dell'ultimo passaggio.
+
+## Problema 2, punto a): ben definita e omomorfismo
+
+Il secondo problema parla di una funzione tra due gruppi: «Si consideri la funzione $\varphi \colon \mathbb{Z}_{30} \to \mathbb{Z}_7^\times$ che manda $[a]_{30}$ in $[2^a]_7$. Dimostrare che $\varphi$ è ben definita e che è un omomorfismo». Vale 3 punti.
+
+Il gruppo di partenza sono le 30 classi resto modulo 30, con la somma. Quello di arrivo sono le classi invertibili modulo 7, cioè le classi da 1 a 6, con il prodotto. La funzione prende una classe, sceglie un suo rappresentante $a$ e calcola 2 elevato ad $a$, modulo 7.
+
+**Il conto che serve a tutto il problema** sono le potenze della classe di 2 modulo 7:
+
+| Esponente | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Potenza di 2, modulo 7 | 2 | 4 | 1 | 2 | 4 | 1 |
+
+Dopo tre passi si torna a 1 e la fila ricomincia. La classe di 2 ha **periodo 3**: il valore di $2^a$ modulo 7 dipende solo dal resto di $a$ nella divisione per 3.
+
+**Ben definita.** Il dubbio è questo: la stessa classe ha tanti rappresentanti, per esempio 4 e 34 sono la stessa classe modulo 30. La formula dà lo stesso risultato con tutti e due? Sì, e si scrive così:
+
+1. se $[a]_{30} = [b]_{30}$, allora $a - b$ è un multiplo di 30;
+2. 30 è un multiplo di 3, quindi $a - b$ è anche un multiplo di 3;
+3. il periodo della classe di 2 è 3, quindi $2^a$ e $2^b$ sono la stessa classe modulo 7.
+
+Tutto si regge sul fatto che **il periodo, 3, divide il modulo di partenza, 30**. È la condizione della [D24](D24_omomorfismi_classi_resto_rsa.html).
+
+**Omomorfismo.** Va mostrato che la funzione trasforma l'operazione di partenza, la somma, in quella di arrivo, il prodotto. È la regola delle potenze:
+
+$$\varphi([a] + [b]) = [2^{a+b}]_7 = [2^a]_7 \cdot [2^b]_7 = \varphi([a]) \cdot \varphi([b])$$
+
+> [!TRAPPOLA] Somma da una parte, prodotto dall'altra
+> I due gruppi hanno operazioni diverse. Scrivere $\varphi(a + b) = \varphi(a) + \varphi(b)$ è sbagliato: a destra le classi di $\mathbb{Z}_7^\times$ si moltiplicano.
+
+::: prova La formula $[a]_{20} \mapsto [2^a]_7$ definisce una funzione da $\mathbb{Z}_{20}$ a $\mathbb{Z}_7^\times$?
+No. Il periodo della classe di 2 è 3, e 3 non divide 20. Un esempio che la rompe: 0 e 20 sono la stessa classe modulo 20, ma $2^0 = 1$ mentre $2^{20}$ è come $2^2 = 4$, perché 20 dà resto 2 nella divisione per 3.
+:::
+
+> [!RICORDA]
+> - Prima cosa: le potenze della base, fino a trovare 1. Il numero di passi è il periodo.
+> - Ben definita: il periodo divide il modulo di partenza.
+> - Omomorfismo: la regola delle potenze, somma degli esponenti uguale prodotto delle potenze.
+
+## Problema 2, punto b): nucleo e immagine
+
+Il secondo punto vale 4 punti: «Determinare $\ker(\varphi)$, $\operatorname{im}(\varphi)$ e i loro rispettivi ordini».
+
+Il **nucleo** sono le classi di partenza che finiscono nell'elemento neutro di arrivo. Qui il gruppo di arrivo ha il prodotto, quindi il neutro è la classe di 1. L'**immagine** sono le classi di arrivo raggiunte da almeno una classe di partenza. L'**ordine** di un insieme è il numero dei suoi elementi.
+
+**Il nucleo.** Cerco gli $a$ con $2^a$ congruo a 1 modulo 7. Dalla tabella delle potenze succede quando $a$ è un multiplo di 3. Tra 0 e 29 i multipli di 3 sono dieci:
+
+$$\ker(\varphi) = \{[0], [3], [6], [9], [12], [15], [18], [21], [24], [27]\}$$
+
+L'ordine del nucleo è 10.
+
+**L'immagine.** I valori che $2^a$ può prendere modulo 7 sono solo quelli della tabella: 1, 2 e 4.
+
+$$\operatorname{im}(\varphi) = \{[1]_7, [2]_7, [4]_7\}$$
+
+L'ordine dell'immagine è 3. È il sottogruppo generato dalla classe di 2.
+
+Nel disegno le trenta classi di partenza sono divise in tre gruppi secondo il resto nella divisione per 3. Ogni gruppo finisce in una sola classe di arrivo.
+
+```grafico
+titolo: Le 30 classi di partenza divise in tre file da dieci, secondo il resto nella divisione per 3. Ogni fila finisce in una sola classe modulo 7. La fila in verde è il nucleo: finisce nella classe di 1
+x: 0 12
+y: 0 6.6
+assi: no
+griglia: no
+proporzioni: libere
+poligono: 0.2 4.6 7.2 4.6 7.2 6.2 0.2 6.2 | verde | tenue
+poligono: 0.2 2.5 7.2 2.5 7.2 4.1 0.2 4.1 | blu
+poligono: 0.2 0.4 7.2 0.4 7.2 2 0.2 2 | blu
+testo: 3.7 5.4 | verde | "0, 3, 6, …, 27"
+testo: 3.7 3.3 | blu | "1, 4, 7, …, 28"
+testo: 3.7 1.2 | blu | "2, 5, 8, …, 29"
+freccia: 7.4 5.4 9.6 5.4 | verde
+freccia: 7.4 3.3 9.6 3.3 | blu
+freccia: 7.4 1.2 9.6 1.2 | blu
+poligono: 9.8 4.8 11.6 4.8 11.6 6 9.8 6 | verde | tenue
+poligono: 9.8 2.7 11.6 2.7 11.6 3.9 9.8 3.9 | ambra
+poligono: 9.8 0.6 11.6 0.6 11.6 1.8 9.8 1.8 | ambra
+testo: 10.7 5.4 | verde | "1"
+testo: 10.7 3.3 | ambra | "2"
+testo: 10.7 1.2 | ambra | "4"
+```
+
+**Un controllo che vale sempre.** L'ordine del nucleo per l'ordine dell'immagine dà l'ordine del gruppo di partenza: $10 \cdot 3 = 30$. Se il prodotto non torna, uno dei due insiemi è sbagliato.
+
+::: prova Nella versione B la funzione va da $\mathbb{Z}_{24}$ a $\mathbb{Z}_5^\times$ e manda $[a]_{24}$ in $[2^a]_5$. Trova l'ordine del nucleo e quello dell'immagine.
+Le potenze di 2 modulo 5 sono 2, 4, 3, 1: il periodo è 4. Il nucleo sono i multipli di 4 tra 0 e 23, che sono 6. L'immagine sono le quattro classi 1, 2, 3 e 4, cioè tutto il gruppo di arrivo. Controllo: $6 \cdot 4 = 24$.
+:::
+
+> [!RICORDA]
+> - Nucleo: gli esponenti multipli del periodo. Sono il modulo di partenza diviso per il periodo.
+> - Immagine: le potenze della base. Sono tante quante il periodo.
+> - Ordine del nucleo per ordine dell'immagine: ordine del gruppo di partenza.
+
+## Problema 2, punto c): immagine e controimmagine di un insieme
+
+L'ultimo punto vale 4 punti e dà due insiemi: «$X = \{[2]_{30}, [3]_{30}, [5]_{30}\}$ e $Y = \{[2]_7, [3]_7\}$. Determinare $\varphi(X)$ e $\varphi^{-1}(Y)$».
+
+Sono le due operazioni della [D04](D04_funzioni_immagini_controimmagini.html). L'**immagine** di $X$ si ottiene applicando la funzione a ogni elemento di $X$. La **controimmagine** di $Y$ sono tutti gli elementi di partenza che finiscono dentro $Y$. Il simbolo $\varphi^{-1}$ qui non vuol dire che la funzione ha un'inversa: questa non ce l'ha, perché non è iniettiva.
+
+**L'immagine di X.** Tre conti, ognuno ridotto con il resto dell'esponente nella divisione per 3:
+
+| Classe di partenza | Resto dell'esponente | Valore |
+|---|---|---|
+| $[2]_{30}$ | 2 | $[4]_7$ |
+| $[3]_{30}$ | 0 | $[1]_7$ |
+| $[5]_{30}$ | 2 | $[4]_7$ |
+
+Due classi danno lo stesso valore, e in un insieme si scrive una volta sola: $\varphi(X) = \{[1]_7, [4]_7\}$.
+
+**La controimmagine di Y.** Guardo gli elementi di $Y$ uno alla volta.
+
+1. La classe di 3 non è nell'immagine, che è fatta solo da 1, 2 e 4. Nessuna classe di partenza ci arriva: non porta niente.
+2. La classe di 2 si ottiene quando l'esponente dà resto 1 nella divisione per 3. Nel disegno è la fila di mezzo.
+
+$$\varphi^{-1}(Y) = \{[1], [4], [7], [10], [13], [16], [19], [22], [25], [28]\}$$
+
+Sono dieci classi, tante quante il nucleo. Non è un caso: tutte le file del disegno hanno la stessa lunghezza.
+
+> [!TRAPPOLA] Un elemento fuori dall'immagine non è un errore del testo
+> Chi scrive il problema mette apposta in $Y$ una classe che la funzione non raggiunge. La controimmagine di quell'elemento è vuota, e va detto con una frase.
+
+::: prova Nella versione C la funzione va da $\mathbb{Z}_{18}$ a $\mathbb{Z}_7^\times$ con la stessa formula, e $Y = \{[1]_7, [3]_7\}$. Qual è la controimmagine di Y?
+La classe di 3 non è nell'immagine. Resta la classe di 1, la cui controimmagine è il nucleo: i multipli di 3 tra 0 e 17, cioè le classi di 0, 3, 6, 9, 12 e 15.
+:::
+
+> [!RICORDA]
+> - Immagine di un insieme: applica la funzione a ogni elemento e togli i doppioni.
+> - Controimmagine: per ogni elemento di $Y$, prima chiediti se è nell'immagine.
+> - La controimmagine di un elemento raggiunto ha sempre tanti elementi quanti il nucleo.
+
+## I simboli di questa lezione
+
+| Simbolo | Si legge | Vuol dire | Esempio |
+|---|---|---|---|
+| $[a]_N$ | «la classe di a modulo N» | tutti gli interi con lo stesso resto di $a$ nella divisione per $N$ | $[4]_{30}$ |
+| $\mathbb{Z}_N$ | «zeta enne» | le classi resto modulo $N$, con la somma | $\mathbb{Z}_{30}$ ha 30 elementi |
+| $\mathbb{Z}_N^\times$ | «zeta enne per» | le classi invertibili modulo $N$, con il prodotto | $\mathbb{Z}_7^\times$ ha 6 elementi |
+| $a \equiv b \pmod N$ | «a è congruo a b modulo N» | $a$ e $b$ hanno lo stesso resto nella divisione per $N$ | $8 \equiv 3 \pmod 5$ |
+| $\ker(\varphi)$ | «nucleo di fi» | gli elementi che finiscono nel neutro | i multipli di 3 |
+| $\operatorname{im}(\varphi)$ | «immagine di fi» | gli elementi di arrivo raggiunti | le classi di 1, 2 e 4 |
+| $\varphi^{-1}(Y)$ | «controimmagine di Y» | gli elementi di partenza che finiscono in $Y$ | la fila di mezzo del disegno |
+
+## Verso l'esame
+
+I due problemi di questo appello sono tra i tipi più frequenti. Negli appelli dal 2025 al 2026 i problemi sono quasi sempre due tra questi quattro:
+
+1. **aritmetica in catena**: massimo comun divisore, Bézout, equazione con soluzioni intere, congruenza (08/06/2026; con un inverso al posto dell'equazione, 10/09/2026);
+2. **un omomorfismo tra classi resto**: ben definito, nucleo, immagine, controimmagine (08/06/2026, 03/02/2026);
+3. **una permutazione**: cicli disgiunti, tipo, periodo, potenze, quante hanno lo stesso tipo (10/09/2026, 13/01/2026);
+4. **un conteggio**: numeri divisibili per qualcosa, parole, scelte con vincoli (01/07/2026).
+
+### Come si scrive una risposta
+
+> [!METODO] Un punto di un problema, sul foglio
+> 1. Una riga che dice che cosa stai per usare: «applico l'algoritmo di Euclide», «il periodo della classe di 2 è 3».
+> 2. I passaggi, uno per riga, senza saltare le sostituzioni.
+> 3. La risposta in fondo, messa in evidenza.
+> 4. Se c'è tempo, il controllo con un numero.
+
+> [!ESAME] Appello del 10/09/2026, problema 2, punto a), versione A
+> «Determinare l'inverso di 73 in $\mathbb{Z}_{125}^\times$.» È lo stesso conto del punto 1 di questa pagina, letto in un altro modo. La discesa dà $125 = 73 + 52$, $73 = 52 + 21$, $52 = 2 \cdot 21 + 10$, $21 = 2 \cdot 10 + 1$. La risalita dà $1 = 12 \cdot 73 - 7 \cdot 125$. Modulo 125 il secondo pezzo sparisce: l'inverso di 73 è 12.
+
+### Errori da evitare
+
+- Fermarsi al numero finale senza scrivere perché: «motivando adeguatamente» è nel testo.
+- Nella risalita, fare i prodotti e perdere i resti da sostituire.
+- Dividere una congruenza per il massimo comun divisore dimenticando di dividere anche il modulo.
+- Calcolare la potenza grande invece di ridurre prima la base.
+- Usare la somma nel gruppo di arrivo quando l'operazione è il prodotto.
+- Scrivere nella controimmagine un elemento che dà una classe fuori da $Y$, o dimenticare di dire che una classe di $Y$ non è raggiunta.
+
+## Quiz
+
+Le domande sono costruite sulle altre tre versioni dei problemi dell'08/06/2026: i numeri sono quelli dei fogli B, C e D. Le risposte le ho calcolate io e ricontrollate con un programma, perché per queste versioni la soluzione ufficiale non è pubblicata.
+
+```quiz
+D: Problema 1 dell'08/06/2026, versione B. Il massimo comun divisore di 1008 e 132 è
++ 12
+- 6
+- 24
+- 36
+- 4
+= La discesa è $1008 = 7 \cdot 132 + 84$, $132 = 84 + 48$, $84 = 48 + 36$, $48 = 36 + 12$, $36 = 3 \cdot 12$. L'ultimo resto non nullo è 12. La più insidiosa è 36, il penultimo resto: ci si ferma una riga prima. 24 è il risultato della versione A.
+
+D: Problema 1 dell'08/06/2026, versione D. Il massimo comun divisore di 1287 e 165 è 33. Quale di queste equazioni ha soluzioni intere?
++ $1287x + 165y = 99$
+- $1287x + 165y = 22$
+- $1287x + 165y = 55$
+- $1287x + 165y = 100$
+- $1287x + 165y = 3$
+= Serve che 33 divida il numero a destra, e solo 99 è un multiplo di 33. La più insidiosa è quella con 3: 3 divide 33, ma la condizione va nell'altro verso. 22 e 55 sono multipli di 11, che è solo uno dei fattori di 33.
+
+D: Problema 1 dell'08/06/2026, versione C. La congruenza $936x \equiv 42^{31} \pmod{168}$ ha soluzioni, e il massimo comun divisore di 936 e 168 è 24. Quante sono le soluzioni modulo 168?
++ 24
+- 7
+- 1
+- 168
+- 0
+= Quando ci sono, le soluzioni modulo il modulo di partenza sono tante quante il massimo comun divisore: 24. Dopo la divisione resta una sola classe modulo 7, e da qui viene la risposta insidiosa 7, che è il nuovo modulo e non il numero delle soluzioni. La risposta 1 conta le soluzioni modulo 7, non modulo 168.
+
+D: Problema 2 dell'08/06/2026, versione B. La funzione $\varphi \colon \mathbb{Z}_{24} \to \mathbb{Z}_5^\times$ manda $[a]_{24}$ in $[2^a]_5$. Quanti elementi ha il nucleo?
++ 6
+- 4
+- 12
+- 24
+- 1
+= Le potenze di 2 modulo 5 sono 2, 4, 3, 1: il periodo è 4. Il nucleo sono i multipli di 4 tra 0 e 23, che sono $24 : 4 = 6$. La più insidiosa è 4, che è il periodo e quindi l'ordine dell'immagine. 1 sarebbe giusto solo se la funzione fosse iniettiva.
+
+D: Problema 2 dell'08/06/2026, versione D. La funzione $\theta \colon \mathbb{Z}_{40} \to \mathbb{Z}_{11}^\times$ manda $[a]_{40}$ in $[3^a]_{11}$. Quanti elementi ha l'immagine?
++ 5
+- 10
+- 8
+- 40
+- 11
+= Le potenze di 3 modulo 11 sono 3, 9, 5, 4, 1: il periodo è 5, e l'immagine ha 5 elementi. La più insidiosa è 10, il numero di elementi del gruppo di arrivo: la funzione non lo raggiunge tutto. 8 è l'ordine del nucleo, $40 : 5$.
+
+D: Problema 2 dell'08/06/2026, versione C. La funzione $\psi \colon \mathbb{Z}_{18} \to \mathbb{Z}_7^\times$ manda $[a]_{18}$ in $[2^a]_7$, e $Y = \{[1]_7, [3]_7\}$. Quanti elementi ha $\psi^{-1}(Y)$?
++ 6
+- 12
+- 2
+- 3
+- 0
+= L'immagine è fatta dalle classi di 1, 2 e 4: la classe di 3 non è raggiunta. Resta la controimmagine della classe di 1, che è il nucleo: i multipli di 3 tra 0 e 17, sei classi. La più insidiosa è 12, che conta sei classi anche per la classe di 3. La risposta 2 conta gli elementi di $Y$.
+
+D: Una sola di queste formule NON definisce una funzione tra i due gruppi indicati. Quale?
++ $[a]_{20} \mapsto [2^a]_7$, da $\mathbb{Z}_{20}$ a $\mathbb{Z}_7^\times$
+- $[a]_{30} \mapsto [2^a]_7$, da $\mathbb{Z}_{30}$ a $\mathbb{Z}_7^\times$
+- $[a]_{24} \mapsto [2^a]_5$, da $\mathbb{Z}_{24}$ a $\mathbb{Z}_5^\times$
+- $[a]_{18} \mapsto [2^a]_7$, da $\mathbb{Z}_{18}$ a $\mathbb{Z}_7^\times$
+- $[a]_{40} \mapsto [3^a]_{11}$, da $\mathbb{Z}_{40}$ a $\mathbb{Z}_{11}^\times$
+= La formula ha senso quando il periodo della base divide il modulo di partenza. La classe di 2 modulo 7 ha periodo 3, e 3 non divide 20. Le altre quattro sono le funzioni delle versioni A, B, C e D dell'appello: i periodi sono 3, 4, 3 e 5, e dividono 30, 24, 18 e 40.
+```
+
+## Esercizi
+
+::: esercizio base Versione B, problema 1, punto 1
+Calcola il massimo comun divisore di 1008 e 132 ed esprimilo con l'identità di Bézout.
+::: soluzione
+Discesa: $1008 = 7 \cdot 132 + 84$, $132 = 84 + 48$, $84 = 48 + 36$, $48 = 36 + 12$, $36 = 3 \cdot 12$. Il massimo comun divisore è 12.
+
+Risalita: $12 = 48 - 36 = 48 - (84 - 48) = 2 \cdot 48 - 84 = 2 \cdot (132 - 84) - 84 = 2 \cdot 132 - 3 \cdot 84 = 2 \cdot 132 - 3 \cdot (1008 - 7 \cdot 132) = 23 \cdot 132 - 3 \cdot 1008$.
+
+Controllo: $23 \cdot 132 = 3036$ e $3 \cdot 1008 = 3024$. La differenza è 12.
+:::
+
+::: esercizio base Versione B, problema 1, punto 2
+Di' se le equazioni $1008x + 132y = 15$ e $1008x + 132y = 36$ hanno soluzioni intere, e in caso affermativo trovane una.
+::: soluzione
+Il massimo comun divisore è 12. Non divide 15: la prima equazione non ha soluzioni intere. Divide 36, che è $3 \cdot 12$. Moltiplico per 3 l'identità $12 = 23 \cdot 132 - 3 \cdot 1008$ e ottengo $36 = 69 \cdot 132 - 9 \cdot 1008$. Una soluzione è $x = -9$, $y = 69$.
+:::
+
+::: esercizio esame Versione B, problema 1, punto 3
+Risolvi la congruenza $1008x \equiv 36^{25} \pmod{132}$.
+::: soluzione
+Il massimo comun divisore tra 1008 e 132 è 12, e $36^{25}$ è un multiplo di 12: le soluzioni ci sono, e modulo 132 sono 12.
+
+Divido per 12. Il coefficiente diventa 84, il modulo 11. A destra $36^{25} : 12 = 3 \cdot 36^{24}$, perché 36 è $3 \cdot 12$.
+
+Riduco modulo 11: 84 dà resto 7 e 36 dà resto 3, quindi a destra c'è $3 \cdot 3^{24} = 3^{25}$. Le potenze di 3 modulo 11 sono 3, 9, 5, 4, 1: si ripetono ogni 5, e 25 è un multiplo di 5. A destra resta 1.
+
+La congruenza è $7x \equiv 1 \pmod{11}$: la soluzione è l'inverso di 7, che è 8, perché $7 \cdot 8 = 56 = 55 + 1$.
+
+Risposta: $x \equiv 8 \pmod{11}$. Modulo 132 sono le classi di 8, 19, 30, fino a 129.
+:::
+
+::: esercizio medio Versione D, problema 2, punti a) e b)
+La funzione $\theta \colon \mathbb{Z}_{40} \to \mathbb{Z}_{11}^\times$ manda $[a]_{40}$ in $[3^a]_{11}$. Mostra che è ben definita e trova nucleo, immagine e i loro ordini.
+::: soluzione
+Le potenze di 3 modulo 11: $3^1 = 3$, $3^2 = 9$, $3^3 = 27$ che dà 5, $3^4$ dà $5 \cdot 3 = 15$ cioè 4, $3^5$ dà $4 \cdot 3 = 12$ cioè 1. Il periodo è 5.
+
+Ben definita: se due interi sono nella stessa classe modulo 40, la loro differenza è un multiplo di 40, quindi di 5, e le due potenze di 3 coincidono modulo 11.
+
+Nucleo: i multipli di 5 tra 0 e 39, cioè le classi di 0, 5, 10, 15, 20, 25, 30 e 35. Ordine 8.
+
+Immagine: le classi di 1, 3, 4, 5 e 9. Ordine 5. Controllo: $8 \cdot 5 = 40$.
+:::
+
+::: esercizio esame Versione D, problema 2, punto c)
+Con la funzione dell'esercizio precedente, $X = \{[1]_{40}, [3]_{40}, [5]_{40}\}$ e $Y = \{[1]_{11}, [4]_{11}\}$. Trova $\theta(X)$ e $\theta^{-1}(Y)$.
+::: soluzione
+Immagine di $X$: $3^1$ dà 3, $3^3$ dà 5, $3^5$ dà 1. Quindi $\theta(X) = \{[1], [3], [5]\}$.
+
+Controimmagine di $Y$: tutte e due le classi sono nell'immagine. La classe di 1 si ottiene con gli esponenti multipli di 5. La classe di 4 si ottiene con gli esponenti che danno resto 4 nella divisione per 5.
+
+$\theta^{-1}(Y)$ è fatta dalle classi di 0, 5, 10, 15, 20, 25, 30, 35 e di 4, 9, 14, 19, 24, 29, 34, 39: sedici classi, otto per ognuno dei due elementi di $Y$.
+:::
+
+::: esercizio difficile Quando la formula ha senso
+Per quali moduli $N$ tra 10 e 20 la formula $[a]_N \mapsto [3^a]_{11}$ definisce un omomorfismo da $\mathbb{Z}_N$ a $\mathbb{Z}_{11}^\times$?
+::: soluzione
+Il periodo della classe di 3 modulo 11 è 5. La formula ha senso quando 5 divide $N$: tra 10 e 20 succede per 10, 15 e 20. Quando è ben definita è sempre un omomorfismo, per la regola delle potenze.
+:::
+
+## Domande di ripasso
+
+::: domanda Come sono divisi i 32 punti dello scritto?
+10 al quiz e 11 a ognuno dei due problemi. Si passa con 18, e con meno di 6 nel quiz i problemi non vengono corretti.
+:::
+
+::: domanda Come si trova l'identità di Bézout?
+Con la discesa dell'algoritmo di Euclide e poi la risalita: dalla riga che ha come resto il massimo comun divisore si sostituiscono i resti all'indietro, senza fare i prodotti.
+:::
+
+::: domanda Quando un'equazione con due incognite intere ha soluzioni?
+Quando il massimo comun divisore dei due coefficienti divide il numero a destra. Una soluzione si ottiene moltiplicando l'identità di Bézout.
+:::
+
+::: domanda Quali sono le quattro mosse per una congruenza lineare?
+Controllare che il massimo comun divisore tra coefficiente e modulo divida il numero a destra; dividere tutto, modulo compreso; ridurre i numeri modulo il nuovo modulo; moltiplicare per l'inverso del coefficiente.
+:::
+
+::: domanda Quando la formula che manda una classe in una potenza è ben definita?
+Quando il periodo della base divide il modulo di partenza.
+:::
+
+::: domanda Come si trovano nucleo e immagine di una funzione di quel tipo?
+Il nucleo sono le classi il cui esponente è un multiplo del periodo. L'immagine sono le potenze della base. Il prodotto dei due ordini è l'ordine del gruppo di partenza.
+:::
+
+## Glossario
+
+```glossario
+Algoritmo di Euclide | Divisioni una dopo l'altra, ogni volta divisore diviso resto, fino al resto zero; l'ultimo resto non nullo è il massimo comun divisore.
+Identità di Bézout | Il massimo comun divisore di due interi scritto come somma di un multiplo del primo e di un multiplo del secondo.
+Congruenza lineare | Una congruenza con l'incognita moltiplicata per un coefficiente.
+Periodo | Il primo esponente positivo che dà l'elemento neutro.
+Ben definita | Una formula sulle classi che dà lo stesso risultato con ogni rappresentante della stessa classe.
+Omomorfismo | Funzione tra due gruppi che rispetta le operazioni.
+Nucleo | Gli elementi che un omomorfismo manda nell'elemento neutro.
+Immagine | Gli elementi di arrivo raggiunti da almeno un elemento di partenza.
+Controimmagine | Gli elementi di partenza che finiscono in un insieme dato.
+```
+
+## Checklist
+
+```checklist
+- So come sono divisi i punti dello scritto e quanti ne servono nel quiz.
+- So fare la discesa e la risalita dell'algoritmo di Euclide senza perdere i resti.
+- So dire se un'equazione con due incognite intere ha soluzioni, e trovarne una.
+- So risolvere una congruenza lineare con una potenza a destra, in quattro mosse.
+- So controllare una soluzione sostituendo un numero.
+- So mostrare che una funzione tra classi resto è ben definita e che è un omomorfismo.
+- So trovare nucleo, immagine e i loro ordini, e controllarli con il prodotto.
+- So trovare immagine e controimmagine di un insieme.
+```
+
+## Fonti
+
+- Appello di Matematica Discreta dell'08/06/2026: problemi 1 e 2, versione A con la soluzione ufficiale; versioni B, C e D (solo i testi). Dal Moodle 2025/26 del corso, aperto agli ospiti.
+- Appello del 10/09/2026, problema 2, punto a), versione A, con la soluzione ufficiale.
+- A. Mori, *Lezioni di Matematica Discreta* (testo del canale B): cap. 4 (algoritmo di Euclide, identità di Bézout), cap. 6 (omomorfismi, nucleo, immagine), cap. 7 (congruenze, classi invertibili).
+- Regole d'esame di MDAG, parte di Matematica Discreta: struttura dello scritto e punteggi.
+- Nella soluzione ufficiale del punto 3 del problema 1, versione A, c'è una svista nell'ultimo passaggio (inverso di 3 modulo 5): la risposta di questa pagina, $x \equiv 3 \pmod 5$, l'ho controllata con un programma su tutte le classi modulo 120. Le risposte delle versioni B, C e D sono calcolate da me e ricontrollate allo stesso modo.
+- L'argomento della lezione l'ho scelto io: gli argomenti svolti in aula non li ho.
+
+
+---
+
+<!-- FILE: contesto_ai/MDAG/lezioni/D29_appello_svolto_quiz.md -->
+> File: `contesto_ai/MDAG/lezioni/D29_appello_svolto_quiz.md`
+
+```yaml
+corso: MDAG
+modulo: MD
+lezione: D29
+titolo: Un appello svolto, il quiz
+docenti: Andrea Mori, Ignazio Longhi e Lea Terracini
+sopratitolo: Parte 1 (modA) · Matematica Discreta · Canali A, B e C · Lezione D29
+descrizione: >-
+  Appunti della lezione D29 di Matematica Discreta (MDAG, parte 1, canali A, B e C): le dieci domande del quiz
+  dell'appello dell'08/06/2026 svolte una per una, con il metodo veloce per ognuna e le domande vere delle altre
+  tre versioni per allenarsi.
+lede: >-
+  Il quiz decide se i problemi vengono corretti: servono almeno 6 risposte giuste su 10. Le dieci domande coprono
+  tutto il corso e tornano quasi uguali da un appello all'altro. Qui c'è quello dell'8 giugno 2026, con il conto
+  più corto per ogni domanda.
+materiale: libro
+scheda:
+  Libro: A. Mori, Lezioni di Matematica Discreta, capitoli 1–7 (ripasso)
+  Docenti: Andrea Mori (canale B), Ignazio Longhi e Lea Terracini (canali A e C) · A.A. 2026/27
+  Tempo di studio: 1 ora e mezza
+fonte: >-
+  Appello di Matematica Discreta dell'08/06/2026: quiz nelle versioni 1, 2, 3 e 4, con le risposte ufficiali;
+  A. Mori, Lezioni di Matematica Discreta (testo del canale B), capitoli 1–7; regole d'esame di MDAG
+appunti_html: appunti/MDAG/D29_appello_svolto_quiz.html
+genera_html: true
+```
+
+## In breve
+
+- Il quiz ha **10 domande con 5 risposte**, una sola giusta. Con meno di 6 punti i problemi non vengono corretti: è la parte da non sbagliare.
+- Le domande seguono l'ordine del corso: insiemi e funzioni all'inizio, conteggi e permutazioni in mezzo, aritmetica modulare e gruppi alla fine.
+- Quasi ogni domanda ha **un conto corto** che la chiude: un esempio che smentisce, un massimo comun divisore, la somma di due esponenti.
+- Le risposte sbagliate non sono a caso: ognuna corrisponde a un errore tipico. Riconoscerle fa guadagnare tempo.
+
+> [!CANALI]
+> Matematica Discreta ha **lo stesso programma e la stessa prova d'esame** nei canali A, B e C: questi appunti valgono per tutti e tre. Nel canale B è la lezione prevista per lunedì 21/12/2026, dalle 11 alle 13, con Andrea Mori: l'ultima prima delle vacanze.
+>
+> **Che cosa non so.** Gli argomenti di questa lezione non li ho, e l'ho scritta prima che si svolgesse. Il libro è finito con la [D27](D27_generatori_sottogruppi_ciclici.html): per le ultime ore ho scelto io di svolgere un appello intero. Nella [D28](D28_appello_svolto_problemi.html) ci sono i due problemi, qui il quiz dello stesso giorno.
+>
+> **Che cosa serve.** Niente di nuovo: ogni domanda rimanda alla lezione dove l'argomento è spiegato.
+
+## Com'è fatto il quiz
+
+Il quiz è un foglio con dieci domande e una tabella in cima, dove si scrive il numero della risposta scelta per ogni domanda.
+
+Ogni risposta giusta vale un punto. Le versioni sono quattro e cambiano i numeri, non il tipo di domanda: la domanda 9, per esempio, chiede in tutte e quattro quante sono le classi invertibili, con un modulo diverso.
+
+Lo scritto dura due ore in tutto. Un piano che funziona: mezz'ora per il quiz, tre minuti a domanda, e il resto per i due problemi. Se una domanda non si sblocca si passa oltre e si torna alla fine.
+
+In questo appello gli argomenti sono distribuiti così:
+
+| Domande | Argomento | Lezione |
+|---|---|---|
+| 1, 2, 3 | insiemi, prodotto cartesiano, composizione di funzioni | [D01](D01_insiemi_induzione.html), [D03](D03_prodotto_cartesiano_relazioni.html), [D05](D05_composizione_funzioni_inverse.html) |
+| 4 | contare le parole | [D07](D07_parole_anagrammi_disposizioni.html) |
+| 5, 6 | permutazioni: tipo e periodo | [D12](D12_tipo_periodo_permutazioni.html) |
+| 7 | resto di una somma | [D17](D17_congruenze_classi_resto.html) |
+| 8, 9, 10 | generatori, classi invertibili, congruenze | [D27](D27_generatori_sottogruppi_ciclici.html), [D18](D18_invertibili_divisori_zero_eulero.html), [D25](D25_congruenze_lineari_criteri_divisibilita.html) |
+
+::: prova Hai risposto con sicurezza a 5 domande e sulle altre 5 hai tirato a caso. Puoi contare sui problemi?
+No. Con 5 punti sicuri serve almeno una delle risposte tirate a caso, e non è garantita. Conviene tornare su una delle cinque e fare il conto.
+:::
+
+> [!RICORDA]
+> - Dieci domande, un punto l'una, soglia a 6.
+> - Tre minuti a domanda, poi i problemi.
+> - Le quattro versioni hanno le stesse domande con numeri diversi.
+
+## Domande 1, 2 e 3: insiemi e funzioni
+
+Le prime tre domande si risolvono leggendo bene i simboli: non c'è nessun conto lungo.
+
+**Domanda 1.** «Ricordando che $n\mathbb{Z} = \{nk \mid k \in \mathbb{Z}\}$, dire quale delle seguenti affermazioni è vera.» Le cinque affermazioni:
+
+| Affermazione | A parole | Vera? |
+|---|---|---|
+| $7 \in 3\mathbb{Z} \cup 5\mathbb{Z}$ | 7 è un multiplo di 3 oppure di 5 | no |
+| $\{12, 20\} \subset 3\mathbb{Z} \cap 4\mathbb{Z}$ | 12 e 20 sono multipli sia di 3 sia di 4 | no: 20 non è un multiplo di 3 |
+| $4\mathbb{Z} \cap 5\mathbb{Z} = \emptyset$ | nessun numero è multiplo sia di 4 sia di 5 | no: 20 lo è, e anche 0 |
+| $8 \in 2\mathbb{Z} \cap 5\mathbb{Z}$ | 8 è un multiplo sia di 2 sia di 5 | no |
+| $\{10, 21\} \subset 2\mathbb{Z} \cup 7\mathbb{Z}$ | 10 e 21 sono multipli di 2 oppure di 7 | **sì** |
+
+$n\mathbb{Z}$ sono i multipli di $n$. L'unione si legge «oppure», l'intersezione «e». Nell'ultima riga 10 è un multiplo di 2 e 21 è un multiplo di 7: ognuno dei due sta nell'unione, e basta.
+
+```grafico
+titolo: I numeri da 0 a 21. In blu i multipli di 2, in ambra i multipli di 7; 0 e 14 sono multipli di tutti e due. I numeri 10 e 21, scritti in alto, stanno nell'unione: uno perché è blu, l'altro perché è ambra
+x: -1 22
+y: -2 2.4
+assi: no
+griglia: no
+proporzioni: libere
+segmento: 0 0 21 0 | grigio
+punto: 2 0 | blu
+punto: 4 0 | blu
+punto: 6 0 | blu
+punto: 8 0 | blu
+punto: 10 0 | blu
+punto: 12 0 | blu
+punto: 16 0 | blu
+punto: 18 0 | blu
+punto: 20 0 | blu
+punto: 7 0 | ambra
+punto: 21 0 | ambra
+punto: 0 0 | verde
+punto: 14 0 | verde
+testo: 0 -1.1 | verde | "0"
+testo: 7 -1.1 | ambra | "7"
+testo: 10 1.3 | blu | "10"
+testo: 14 -1.1 | verde | "14"
+testo: 21 1.3 | ambra | "21"
+```
+
+**Domanda 2.** «Siano $X = \{\beta, \delta, \rho, \omega\}$ e $Y = \{2, 3, 6, 8, 9\}$. Allora…» Il prodotto $X \times Y$ è fatto dalle coppie con **prima** un elemento di $X$ e **poi** uno di $Y$. Le cinque risposte:
+
+- $(6, \rho) \in X \times Y$: falsa, l'ordine è rovesciato;
+- $\emptyset \in X \times Y$: falsa, gli elementi sono coppie;
+- $(\delta, 2) \notin X \times Y$: falsa, quella coppia c'è;
+- $\beta \in X \times Y$: falsa, $\beta$ da sola non è una coppia;
+- $(\omega, 4) \notin X \times Y$: **vera**, perché 4 non è in $Y$.
+
+**Domanda 3.** «Siano $f(x) = 3x$, $g(x) = -x - 1$ e $h(x) = x + 2$. Allora…», con cinque composizioni. La composizione si legge **da destra**: in $g \circ f \circ h$ si applica prima $h$, poi $f$, poi $g$.
+
+1. $h$: da $x$ a $x + 2$
+2. $f$: da $x + 2$ a $3x + 6$
+3. $g$: da $3x + 6$ a $-(3x + 6) - 1 = -3x - 7$
+
+La risposta giusta è $(g \circ f \circ h)(x) = -3x - 7$. Tutte e cinque le risposte hanno lo stesso coefficiente, $-3$: cambia solo il termine noto. Un modo veloce di scartarle è calcolare ogni composizione **in 0**, dove resta solo quel termine: $h(0) = 2$, $f(2) = 6$, $g(6) = -7$.
+
+> [!TRAPPOLA] L'ordine della composizione
+> $g \circ f \circ h$ non vuol dire «prima $g$». La funzione scritta più a destra è quella che tocca $x$ per prima. Chi legge da sinistra ottiene $h(f(g(x))) = -3x - 1$, che nel foglio è la risposta data per un'altra composizione.
+
+::: prova Con le stesse tre funzioni, quanto vale $(f \circ g \circ h)(x)$? Nel foglio c'è scritto $-3x - 3$: è giusto?
+Prima $h$: $x + 2$. Poi $g$: $-(x + 2) - 1 = -x - 3$. Poi $f$: $-3x - 9$. Quella del foglio è sbagliata. Il controllo in 0: $h(0) = 2$, $g(2) = -3$, $f(-3) = -9$.
+:::
+
+> [!RICORDA]
+> - $n\mathbb{Z}$: i multipli di $n$. Unione «oppure», intersezione «e».
+> - Prodotto cartesiano: coppie, prima l'elemento del primo insieme.
+> - Composizione: si parte dalla funzione più a destra. Per scartare le risposte, calcola in 0.
+
+## Domanda 4: contare le parole
+
+La quarta domanda è un conteggio diretto: «Quante parole di lunghezza 6 si possono formare con un alfabeto di 15 simboli?».
+
+Una parola è una fila di simboli in cui le ripetizioni sono permesse. Si sceglie un simbolo per ogni posto: 15 scelte per il primo, 15 per il secondo, e così per tutti e sei. Le scelte si moltiplicano.
+
+$$15 \cdot 15 \cdot 15 \cdot 15 \cdot 15 \cdot 15 = 15^6$$
+
+La risposta è $15^6$. È la regola della [D07](D07_parole_anagrammi_disposizioni.html): **numero dei simboli elevato alla lunghezza**.
+
+Le altre quattro risposte, e l'errore che c'è dietro:
+
+| Risposta | Che cosa conta davvero |
+|---|---|
+| $6^{15}$ | le parole di lunghezza 15 con 6 simboli: base ed esponente scambiati |
+| $6 \cdot 15$ | niente di utile: le scelte dei posti si moltiplicano tra loro, non si sommano |
+| $15!/6!$ | assomiglia alle file senza ripetizioni, che però sono $15!/9!$ |
+| $6! \cdot 15!$ | niente: due fattoriali messi insieme |
+
+> [!TRAPPOLA] Base ed esponente
+> È lo scambio più frequente. Un controllo con numeri piccoli: le parole di 2 lettere con 3 simboli sono 9, cioè $3^2$, non $2^3 = 8$.
+
+::: prova Quante parole di lunghezza 4 si formano con un alfabeto di 16 simboli? È la domanda 4 della versione 2.
+$16^4$: sedici scelte per ognuno dei quattro posti.
+:::
+
+> [!RICORDA]
+> - Parole: simboli elevato alla lunghezza.
+> - Nel dubbio, prova con una parola di 2 lettere su 3 simboli.
+
+## Domande 5 e 6: permutazioni
+
+Le due domande sulle permutazioni usano il tipo e il periodo della [D12](D12_tipo_periodo_permutazioni.html).
+
+**Domanda 5.** «Sia $\tau$ una permutazione di tipo $(5, 3, 2, 2)$. Allora $\tau^3$ ha tipo…» Il tipo dice le lunghezze dei cicli disgiunti: uno da 5, uno da 3, due da 2. Elevare al cubo vuol dire elevare al cubo ogni ciclo, ognuno per conto suo.
+
+La regola per un ciclo solo: un ciclo lungo $\ell$ elevato alla $k$ si spezza in tanti cicli quanti il massimo comun divisore tra $\ell$ e $k$, tutti lunghi uguali.
+
+| Ciclo | Massimo comun divisore con 3 | Al cubo diventa |
+|---|---|---|
+| lungo 5 | 1 | un ciclo lungo 5 |
+| lungo 3 | 3 | tre punti fermi: sparisce |
+| lungo 2 | 1 | un ciclo lungo 2 |
+| lungo 2 | 1 | un ciclo lungo 2 |
+
+Il tipo di $\tau^3$ è $(5, 2, 2)$.
+
+```grafico
+titolo: Un ciclo lungo 3: ogni freccia è un passo. Fare tre passi riporta ogni punto dov'era: per questo al cubo il ciclo sparisce
+x: -3 3
+y: -2.2 2.8
+assi: no
+griglia: no
+punto: 0 2 | blu
+punto: -1.73 -1 | blu
+punto: 1.73 -1 | blu
+freccia: 0.3 1.75 1.5 -0.6 | blu
+freccia: 1.3 -1.15 -1.3 -1.15 | blu
+freccia: -1.5 -0.6 -0.3 1.75 | blu
+testo: 0 2.5 | blu | "a"
+testo: 2.2 -1.3 | blu | "b"
+testo: -2.2 -1.3 | blu | "c"
+```
+
+**Domanda 6.** «Sia $\sigma$ una permutazione tale che $\sigma^{10} = \sigma^{-2}$. Allora il periodo di $\sigma$ NON può essere…»
+
+Porto tutto da una parte moltiplicando i due lati per $\sigma^2$: gli esponenti si sommano, e viene $\sigma^{12}$ uguale all'identità. Quando una potenza è l'identità, il periodo **divide** l'esponente. I divisori di 12 sono 1, 2, 3, 4, 6 e 12.
+
+Tra le cinque risposte, cioè 4, 6, 5, 3 e 2, l'unica che non divide 12 è 5.
+
+> [!TRAPPOLA] «Divide», non «è uguale»
+> Da $\sigma^{12}$ uguale all'identità non si ricava che il periodo è 12. Può essere un qualsiasi divisore: la domanda è costruita proprio su questo.
+
+::: prova Una permutazione ha tipo $(4, 3, 3, 2)$. Che tipo ha il suo cubo? È la domanda 5 della versione 4.
+Il ciclo lungo 4 resta lungo 4, perché 4 e 3 non hanno divisori comuni. I due cicli lunghi 3 spariscono. Il ciclo lungo 2 resta. Il tipo è $(4, 2)$.
+:::
+
+> [!RICORDA]
+> - Potenza di una permutazione: ogni ciclo per conto suo, con il massimo comun divisore tra lunghezza ed esponente.
+> - Un ciclo elevato alla sua lunghezza sparisce.
+> - Una potenza uguale all'identità: il periodo divide l'esponente.
+
+## Domanda 7: l'ultima cifra
+
+La settima domanda sembra un conto impossibile: «L'ultima cifra del numero $2! + 3! + 22! + 2026!$ è…».
+
+L'ultima cifra di un numero è il suo resto nella divisione per 10. E il resto di una somma si calcola sommando i resti, come nella [D17](D17_congruenze_classi_resto.html). Basta l'ultima cifra di ogni pezzo.
+
+1. $2! = 2$
+2. $3! = 6$
+3. $22!$ è il prodotto dei numeri da 1 a 22: dentro ci sono 2 e 5, quindi è un multiplo di 10. Finisce con 0.
+4. $2026!$ finisce con 0 per lo stesso motivo.
+
+La somma finisce come $2 + 6 + 0 + 0 = 8$.
+
+Il fatto che serve: **da $5!$ in poi ogni fattoriale finisce con 0**, perché $5! = 120$ e tutti i successivi sono suoi multipli. Contano solo i fattoriali di 1, 2, 3 e 4, che valgono 1, 2, 6 e 24.
+
+::: prova Qual è l'ultima cifra di $2! + 4! + 29! + 2026!$? È la domanda 7 della versione 4.
+$2! = 2$ e $4! = 24$, che finisce con 4. Gli altri due finiscono con 0. La somma finisce con $2 + 4 = 6$.
+:::
+
+> [!RICORDA]
+> - Ultima cifra: resto nella divisione per 10.
+> - Da $5!$ in poi i fattoriali finiscono con 0.
+> - I primi quattro fattoriali: 1, 2, 6, 24.
+
+## Domande 8, 9 e 10: classi resto
+
+Le ultime tre domande si chiudono tutte con un massimo comun divisore.
+
+**Domanda 8.** «Quale delle seguenti classi NON è un generatore del gruppo additivo $\mathbb{Z}_{102}$?», con le classi di 49, 85, 71, 55 e 91.
+
+Una classe genera $\mathbb{Z}_N$ quando il suo rappresentante non ha divisori comuni con $N$: è la regola della [D27](D27_generatori_sottogruppi_ciclici.html). Prima cosa, i fattori primi del modulo: $102 = 2 \cdot 3 \cdot 17$. Poi cerco il numero che ha uno di quei fattori.
+
+- Sono tutti dispari, e nessuno è un multiplo di 3 (le somme delle cifre sono 13, 13, 8, 10 e 10).
+- Resta il 17: $85 = 5 \cdot 17$.
+
+La classe che non genera è quella di 85.
+
+**Domanda 9.** «Determinare il numero delle classi invertibili in $\mathbb{Z}_{88}$.» È la funzione di Eulero della [D18](D18_invertibili_divisori_zero_eulero.html). Spezzo il modulo in potenze di primi diversi e moltiplico:
+
+1. $88 = 8 \cdot 11$
+2. per 8, che è $2^3$: $8 - 4 = 4$ classi invertibili
+3. per 11, che è primo: $11 - 1 = 10$
+4. $4 \cdot 10 = 40$
+
+**Domanda 10.** «Dire quale delle seguenti congruenze ha esattamente una soluzione modulo 66.» La regola è quella della [D25](D25_congruenze_lineari_criteri_divisibilita.html). Chiamo $d$ il massimo comun divisore tra coefficiente e modulo: la congruenza ha soluzioni solo se $d$ divide il numero a destra, e in quel caso ne ha $d$. «Esattamente una» vuol dire $d = 1$: cerco il coefficiente senza divisori comuni con 66, che è $2 \cdot 3 \cdot 11$.
+
+| Congruenza | Massimo comun divisore con 66 | Soluzioni modulo 66 |
+|---|---|---|
+| $50X \equiv 32$ | 2, che divide 32 | 2 |
+| $55X \equiv 40$ | 11, che non divide 40 | nessuna |
+| $38X \equiv 15$ | 2, che non divide 15 | nessuna |
+| $49X \equiv 12$ | 1 | **1** |
+| $21X \equiv 39$ | 3, che divide 39 | 3 |
+
+La risposta è $49X \equiv 12$. Per trovarla non serve risolvere niente: 49 è $7 \cdot 7$, e 7 non è tra i fattori di 66.
+
+> [!TRAPPOLA] Tre gruppi diversi con lo stesso modulo
+> I generatori del gruppo additivo $\mathbb{Z}_N$ e le classi invertibili di $\mathbb{Z}_N$ sono le stesse classi: quelle senza divisori comuni con $N$. Ma «generatore di $\mathbb{Z}_N^\times$» è un'altra domanda, su un altro gruppo. Leggi sempre se c'è scritto «additivo».
+
+::: prova Quante sono le classi invertibili in $\mathbb{Z}_{78}$? È la domanda 9 della versione 2.
+$78 = 2 \cdot 3 \cdot 13$. I tre fattori danno 1, 2 e 12. Il prodotto è 24.
+:::
+
+> [!RICORDA]
+> - Generatore di $\mathbb{Z}_N$: nessun divisore comune con $N$. Fattorizza il modulo, poi cerca l'intruso.
+> - Classi invertibili: funzione di Eulero, un fattore per ogni potenza di primo.
+> - Congruenza con una sola soluzione: coefficiente senza divisori comuni con il modulo.
+
+## I simboli di questa lezione
+
+| Simbolo | Si legge | Vuol dire | Esempio |
+|---|---|---|---|
+| $n\mathbb{Z}$ | «enne zeta» | i multipli di $n$ | $3\mathbb{Z}$ contiene 0, 3, $-3$, 6 |
+| $X \times Y$ | «X per Y» | le coppie con il primo elemento in $X$ e il secondo in $Y$ | $(\omega, 2)$ |
+| $g \circ f$ | «g composto f» | prima $f$, poi $g$ | $(g \circ f)(x) = g(f(x))$ |
+| $n!$ | «enne fattoriale» | il prodotto degli interi da 1 a $n$ | $4! = 24$ |
+| $\sigma^{-2}$ | «sigma alla meno due» | l'inversa di $\sigma$ applicata due volte | $\sigma^2 \circ \sigma^{-2}$ è l'identità |
+| $\mathbb{Z}_N$ | «zeta enne» | le classi resto modulo $N$, con la somma | $\mathbb{Z}_{102}$ |
+
+## Verso l'esame
+
+Le dieci domande di questo quiz sono un buon campione: negli appelli dal 2025 al 2026 i tipi di domanda sono quasi sempre gli stessi, con qualche scambio di posto.
+
+1. **Sempre presenti**: una domanda sul tipo o sul periodo di una permutazione, una sui generatori di $\mathbb{Z}_N$ o sulle classi invertibili, una su una congruenza.
+2. **Quasi sempre**: una composizione di funzioni, un conteggio con parole o scelte, un resto o un'ultima cifra.
+3. **A rotazione**: parità di una permutazione ([D13](D13_scambi_parita.html)), cambi di base ([D14](D14_interi_divisibilita_divisione_euclidea.html)), omomorfismi tra classi resto ([D24](D24_omomorfismi_classi_resto_rsa.html)).
+
+> [!METODO] Una domanda del quiz in tre minuti
+> 1. Leggi la domanda e riconosci il tipo: quale conto corto la chiude?
+> 2. Fai quel conto prima di guardare le risposte.
+> 3. Se il risultato non c'è, hai sbagliato tu: rifai il conto, non scegliere la risposta più vicina.
+> 4. Se la domanda chiede quale affermazione è vera, scarta con un esempio le false: ne basta uno per ognuna.
+
+> [!ESAME] Quiz dell'08/06/2026, domanda 6, versione 2
+> «Sia $\sigma$ una permutazione tale che $\sigma^{12} = \sigma^{-6}$. Allora il periodo di $\sigma$ NON può essere…», con le risposte 8, 3, 18, 6 e 9. Sommando gli esponenti, $\sigma^{18}$ è l'identità: il periodo divide 18. L'unico numero che non divide 18 è 8.
+
+### Errori da evitare
+
+- Leggere una composizione da sinistra.
+- Scambiare base ed esponente nel numero delle parole.
+- Elevare alla potenza il tipo intero invece dei cicli uno per uno.
+- Concludere che il periodo è uguale all'esponente, quando lo divide soltanto.
+- Calcolare un fattoriale grande invece di guardare l'ultima cifra.
+- Contare le classi invertibili con $N - 1$: vale solo se $N$ è primo.
+- Risolvere tutte e cinque le congruenze, quando basta un massimo comun divisore per ognuna.
+
+## Quiz
+
+Tutte le domande sono vere: vengono dalle versioni 2, 3 e 4 del quiz dell'08/06/2026, con le risposte del foglio. Le risposte giuste sono quelle ufficiali, ricontrollate con un programma.
+
+```quiz
+D: Quiz dell'08/06/2026, domanda 1, versione 2. Ricordando che $n\mathbb{Z} = \{nk \mid k \in \mathbb{Z}\}$, quale delle seguenti affermazioni è vera?
++ $\{8, 10\} \subset 4\mathbb{Z} \cup 5\mathbb{Z}$
+- $7\mathbb{Z} \cap 11\mathbb{Z} = \emptyset$
+- $15 \in 2\mathbb{Z} \cup 13\mathbb{Z}$
+- $12 \in 4\mathbb{Z} \cap 9\mathbb{Z}$
+- $\{6, 14\} \subset 3\mathbb{Z} \cup 5\mathbb{Z}$
+= 8 è un multiplo di 4 e 10 è un multiplo di 5: tutti e due stanno nell'unione. La più insidiosa è quella con l'intersezione vuota: 7 e 11 non hanno divisori comuni, ma i loro multipli comuni esistono, per esempio 0 e 77. 15 è dispari e non è un multiplo di 13; 12 non è un multiplo di 9; 14 non è un multiplo né di 3 né di 5.
+
+D: Quiz dell'08/06/2026, domanda 3, versione 2. Siano $f(x) = x + 3$, $g(x) = -x + 1$ e $h(x) = 2x$. Allora
++ $(h \circ f \circ g)(x) = -2x + 8$
+- $(g \circ f \circ h)(x) = -2x + 2$
+- $(f \circ h \circ g)(x) = -2x + 3$
+- $(f \circ g \circ h)(x) = -2x - 4$
+- $(g \circ h \circ f)(x) = -2x + 5$
+= In $h \circ f \circ g$ si parte da $g$: $-x + 1$, poi $f$ dà $-x + 4$, poi $h$ raddoppia: $-2x + 8$. Per scartare le altre basta calcolare in 0. Per $g \circ f \circ h$: $h(0) = 0$, $f(0) = 3$, $g(3) = -2$, quindi il termine noto è $-2$ e non 2: è la più insidiosa, sbagliata solo per un segno. Per le altre tre i termini noti giusti sono 5, 4 e $-5$.
+
+D: Quiz dell'08/06/2026, domanda 5, versione 4. Sia $\tau$ una permutazione di tipo $(4, 3, 3, 2)$. Allora $\tau^3$ ha tipo
++ $(4, 2)$
+- $(3, 3)$
+- è un 4-ciclo
+- $(2, 2, 2)$
+- $(4, 3, 3, 2)$
+= Al cubo i due cicli lunghi 3 spariscono. Il ciclo lungo 4 resta lungo 4, perché 4 e 3 non hanno divisori comuni, e il ciclo lungo 2 resta. La più insidiosa è «è un 4-ciclo», che dimentica il ciclo lungo 2: sparirebbe solo con un esponente pari. $(3, 3)$ tiene proprio i cicli che spariscono.
+
+D: Quiz dell'08/06/2026, domanda 6, versione 3. Sia $\sigma$ una permutazione tale che $\sigma^{14} = \sigma^{-6}$. Allora il periodo di $\sigma$ NON può essere
++ 6
+- 10
+- 5
+- 2
+- 4
+= Moltiplicando i due lati per $\sigma^6$ viene $\sigma^{20}$ uguale all'identità: il periodo divide 20. I divisori di 20 sono 1, 2, 4, 5, 10 e 20, e 6 non c'è. La più insidiosa è 10: non divide né 14 né 6, ma divide 20, quindi è un periodo possibile.
+
+D: Quiz dell'08/06/2026, domanda 7, versione 4. L'ultima cifra del numero $2! + 4! + 29! + 2026!$ è
++ 6
+- 0
+- 5
+- 1
+- 8
+= $2! = 2$ e $4! = 24$; da $5!$ in poi i fattoriali finiscono con 0. L'ultima cifra è quella di $2 + 4$, cioè 6. La più insidiosa è 0: è l'ultima cifra dei due fattoriali grandi, ma i due piccoli contano. 8 è la risposta della versione 1, dove i fattoriali piccoli sono $2!$ e $3!$.
+
+D: Quiz dell'08/06/2026, domanda 8, versione 3. Quale delle seguenti classi NON è un generatore del gruppo additivo $\mathbb{Z}_{135}$?
++ 69
+- 77
+- 52
+- 128
+- 49
+= $135 = 27 \cdot 5$, quindi i fattori primi sono 3 e 5. Nessuno dei cinque numeri finisce con 0 o con 5. Resta il 3: la somma delle cifre di 69 è 15, un multiplo di 3, e infatti $69 = 3 \cdot 23$. La più insidiosa è 49, che non è primo ma è $7 \cdot 7$: conta solo avere un fattore in comune con il modulo.
+
+D: Quiz dell'08/06/2026, domanda 9, versione 2. Determinare il numero delle classi invertibili in $\mathbb{Z}_{78}$
++ 24
+- 20
+- 36
+- 26
+- 18
+= $78 = 2 \cdot 3 \cdot 13$, e la funzione di Eulero dà $1 \cdot 2 \cdot 12 = 24$. La più insidiosa è 36, che viene da $3 \cdot 12$: usa 3 al posto di 2 per il fattore 3, cioè conta i numeri fino a 3 invece di quelli senza divisori comuni con 3. 26 è 78 diviso 3, un conto che con le classi invertibili non c'entra.
+
+D: Quiz dell'08/06/2026, domanda 10, versione 4. Quale delle seguenti congruenze ha esattamente una soluzione modulo 112?
++ $65X \equiv 24 \pmod{112}$
+- $82X \equiv 70 \pmod{112}$
+- $36X \equiv 92 \pmod{112}$
+- $40X \equiv 44 \pmod{112}$
+- $21X \equiv 49 \pmod{112}$
+= $112 = 16 \cdot 7$. Il coefficiente 65 è $5 \cdot 13$ e non ha divisori comuni con 112: una soluzione sola. La più insidiosa è quella con 21 e 49: ha soluzioni, perché il massimo comun divisore 7 divide 49, ma sono 7 e non una. Quella con 82 ne ha 2, quella con 36 ne ha 4, quella con 40 nessuna, perché 8 non divide 44.
+```
+
+## Esercizi
+
+::: esercizio base Versione 3, domanda 2
+Siano $X = \{\alpha, \epsilon, \chi, \psi\}$ e $Y = \{3, 4, 5, 8, 9\}$. Per ognuna di queste affermazioni di' se è vera: $(\epsilon, 8) \notin X \times Y$; $(\beta, 4) \notin X \times Y$; $(5, \chi) \in X \times Y$; $(\psi, 7) \in X \times Y$; $\emptyset \in X \times Y$.
+::: soluzione
+È vera solo la seconda: $\beta$ non è un elemento di $X$, quindi la coppia non c'è. La prima è falsa, perché quella coppia c'è. La terza ha l'ordine rovesciato. Nella quarta 7 non è in $Y$. L'insieme vuoto non è una coppia.
+:::
+
+::: esercizio base Versione 4, domanda 3
+Siano $f(x) = x - 4$, $g(x) = 2x$ e $h(x) = -x - 2$. Calcola $g \circ h \circ f$ e $f \circ g \circ h$.
+::: soluzione
+$g \circ h \circ f$: prima $f$, che dà $x - 4$; poi $h$, che dà $-(x - 4) - 2 = -x + 2$; poi $g$, che dà $-2x + 4$. È la risposta giusta del foglio.
+
+$f \circ g \circ h$: prima $h$, che dà $-x - 2$; poi $g$, che dà $-2x - 4$; poi $f$, che dà $-2x - 8$. Nel foglio c'è scritto $-2x + 8$, sbagliata per il segno.
+:::
+
+::: esercizio medio Versioni 2 e 3, domanda 5
+Una permutazione ha tipo $(5, 3, 2, 2)$: che tipo ha il suo quadrato? Un'altra ha tipo $(3, 3, 2, 2)$: che tipo ha il suo quadrato?
+::: soluzione
+Al quadrato i cicli lunghi 2 spariscono; quelli di lunghezza dispari restano della stessa lunghezza. Nel primo caso il tipo è $(5, 3)$, nel secondo $(3, 3)$.
+:::
+
+::: esercizio medio Versione 4, domanda 6
+Una permutazione $\sigma$ verifica $\sigma^{11} = \sigma^{-7}$. Tra 3, 4, 6, 2 e 9, quale numero non può essere il suo periodo?
+::: soluzione
+$\sigma^{18}$ è l'identità, quindi il periodo divide 18. I divisori sono 1, 2, 3, 6, 9 e 18: il numero che non può essere il periodo è 4.
+:::
+
+::: esercizio medio Versioni 3 e 4, domanda 9
+Quante sono le classi invertibili in $\mathbb{Z}_{75}$ e in $\mathbb{Z}_{90}$?
+::: soluzione
+$75 = 3 \cdot 25$: i fattori danno 2 e $25 - 5 = 20$, il prodotto è 40.
+
+$90 = 2 \cdot 9 \cdot 5$: i fattori danno 1, $9 - 3 = 6$ e 4, il prodotto è 24.
+:::
+
+::: esercizio esame Versione 2, domanda 10
+Per ognuna di queste congruenze modulo 96 di' quante soluzioni ha: $22X \equiv 34$; $28X \equiv 40$; $81X \equiv 33$; $80X \equiv 44$; $25X \equiv 7$.
+::: soluzione
+$96 = 32 \cdot 3$. I massimi comuni divisori dei coefficienti con 96 sono 2, 4, 3, 16 e 1.
+
+- 2 divide 34: due soluzioni.
+- 4 divide 40: quattro soluzioni.
+- 3 divide 33: tre soluzioni.
+- 16 non divide 44: nessuna soluzione.
+- con 1 la soluzione è una sola: è la risposta giusta del foglio.
+:::
+
+## Domande di ripasso
+
+::: domanda Quanti punti servono nel quiz perché i problemi vengano corretti?
+Almeno 6 su 10.
+:::
+
+::: domanda In quale ordine si applicano le funzioni di una composizione?
+Da destra: la funzione scritta più a destra è la prima che si applica.
+:::
+
+::: domanda Quante sono le parole di una data lunghezza su un alfabeto?
+Il numero dei simboli elevato alla lunghezza.
+:::
+
+::: domanda Come si trova il tipo di una potenza di una permutazione?
+Ciclo per ciclo: un ciclo lungo ℓ elevato alla k si spezza in tanti cicli quanti il massimo comun divisore tra ℓ e k, tutti della stessa lunghezza.
+:::
+
+::: domanda Che cosa si sa del periodo se una potenza è l'identità?
+Che divide l'esponente.
+:::
+
+::: domanda Come si riconosce la classe che non genera il gruppo additivo delle classi resto?
+Si fattorizza il modulo e si cerca il numero che ha in comune uno di quei fattori.
+:::
+
+::: domanda Quando una congruenza lineare ha esattamente una soluzione?
+Quando il coefficiente non ha divisori comuni con il modulo.
+:::
+
+## Glossario
+
+```glossario
+Multipli di n | Gli interi che si ottengono moltiplicando n per un intero qualsiasi, zero e negativi compresi.
+Prodotto cartesiano | L'insieme delle coppie ordinate con il primo elemento nel primo insieme e il secondo nel secondo.
+Composizione | La funzione che si ottiene applicando una funzione dopo l'altra, partendo da quella scritta a destra.
+Parola | Una fila di simboli di un alfabeto, con le ripetizioni permesse.
+Tipo di una permutazione | L'elenco delle lunghezze dei suoi cicli disgiunti.
+Periodo | Il primo esponente positivo che dà l'identità.
+Generatore | Un elemento i cui multipli, o le cui potenze, sono tutto il gruppo.
+Classe invertibile | Una classe resto che ha un'inversa rispetto al prodotto.
+Funzione di Eulero | Per ogni N, il numero delle classi invertibili modulo N.
+```
+
+## Checklist
+
+```checklist
+- So come è fatto il quiz e quanti punti servono.
+- So leggere unione e intersezione di insiemi di multipli.
+- So decidere se una coppia sta in un prodotto cartesiano.
+- So calcolare una composizione di tre funzioni e scartare le risposte calcolando in 0.
+- So contare le parole di una data lunghezza.
+- So trovare il tipo di una potenza di una permutazione.
+- So ricavare i periodi possibili da un'uguaglianza tra potenze.
+- So trovare l'ultima cifra di una somma di fattoriali.
+- So trovare la classe che non genera, contare le classi invertibili e riconoscere la congruenza con una sola soluzione.
+```
+
+## Fonti
+
+- Appello di Matematica Discreta dell'08/06/2026: quiz, versioni 1, 2, 3 e 4, con le risposte ufficiali. Dal Moodle 2025/26 del corso, aperto agli ospiti.
+- A. Mori, *Lezioni di Matematica Discreta* (testo del canale B): capitoli 1–3 (insiemi, funzioni, conteggi), 5 (permutazioni), 6 e 7 (gruppi, aritmetica modulare).
+- Regole d'esame di MDAG, parte di Matematica Discreta: struttura dello scritto e punteggi.
+- La regola sul tipo delle potenze con il massimo comun divisore non è nel libro in questa forma: è quella della [D12](D12_tipo_periodo_permutazioni.html). Tutte le risposte delle quattro versioni le ho ricontrollate con un programma.
+- L'argomento della lezione l'ho scelto io: gli argomenti svolti in aula non li ho, e la lezione è scritta prima che si svolga.
 
 
 ---
@@ -106842,6 +109303,7 @@ corso: MDAG
 modulo: AG
 lezione: L26
 titolo: Teorema spettrale II
+data: 2026-12-15
 docenti: Reto Buzano e Marco Radeschi
 sopratitolo: Parte 2 (modB) · Algebra lineare e Geometria · Canali A, B e C · Lezione L26
 descrizione: >-
@@ -106875,7 +109337,7 @@ genera_html: true
 - Applicazione: la **PCA**, che cerca le direzioni in cui un insieme di dati varia di più.
 
 > [!CANALI]
-> Le dispense di Algebra lineare e Geometria sono le stesse per i canali A, B e C (Buzano insegna nei canali A e B, Radeschi nei canali B e C), quindi questi appunti valgono per tutti e tre. Cambiano solo i giorni delle lezioni: gli avvisi sono sulla pagina Moodle del corso (MDAG2, [id 3831](https://informatica.i-learn.unito.it/course/view.php?id=3831)). Esame e quiz sono comuni.
+> Algebra lineare e Geometria ha **le stesse dispense e la stessa prova** nei canali A, B e C: questi appunti valgono per tutti e tre. Nel canale B è la lezione di martedì 15/12/2026, dalle 9 alle 11, con Reto Buzano e Marco Radeschi (dal calendario ufficiale del canale B). Le dispense hanno una lezione per incontro, e questa è la lezione 26, l'ultima: le ore di modB che restano (16, 17 e 22/12, poi gennaio) sono per esercizi e ripasso. Gli avvisi sono sulla pagina Moodle del corso (MDAG2, [id 3831](https://informatica.i-learn.unito.it/course/view.php?id=3831)).
 
 ## Il problema: autovettori perpendicolari (p. 134)
 
@@ -106890,8 +109352,10 @@ Le direzioni in cui la macchina allunga senza girare sono le rette degli **autov
 titolo: La macchina simmetrica $S$ tira lungo due rette perpendicolari: allunga di 3 la retta di $(1, 1)$ e lascia ferma quella di $(1, -1)$
 x: -3.5 3.5
 y: -3 3.5
-retta: 0 0 1 1 | accento | tratteggio | $V_3$ | ne
-retta: 0 0 1 -1 | viola | tratteggio | $V_1$ | se
+retta: 0 0 1 1 | accento | tratteggio
+retta: 0 0 1 -1 | viola | tratteggio
+testo: -2.2 -2.7 | accento | $V_3$
+testo: -2.6 2 | viola | $V_1$
 vettore: 3 3 | accento | sottile | $S(1, 1) = (3, 3)$ | so
 vettore: 1 1 | accento | spesso | $(1, 1)$ | no
 vettore: 1 -1 | viola | spesso | $(1, -1)$ | e
@@ -106901,8 +109365,10 @@ vettore: 1 -1 | viola | spesso | $(1, -1)$ | e
 titolo: Le due rette di autovettori di $B = \begin{pmatrix} 3 & 1 \\ 0 & 1 \end{pmatrix}$ non sono perpendicolari: formano un angolo di circa $63{,}4^\circ$
 x: -2.5 2.5
 y: -2.2 2.6
-retta: -2 0 2 0 | accento | spesso | $V_3$ | ne
-retta: -1 2 1 -2 | viola | spesso | $V_1$ | e
+retta: -2 0 2 0 | accento | spesso
+retta: -1 2 1 -2 | viola | spesso
+testo: -1.9 -0.35 | accento | $V_3$
+testo: 1.3 -1.8 | viola | $V_1$
 vettore: 0 0 1 0 | accento | $(1, 0)$ | se
 vettore: 0 0 -1 2 | viola | $(-1, 2)$ | o
 arco: 0 0 0.6 2.0344 pi | ambra | $63{,}4^\circ$
@@ -107153,7 +109619,7 @@ y: -3 3
 retta: -2 -2 2 2 | accento | tratteggio | sottile
 retta: -2 2 2 -2 | viola | tratteggio | sottile
 punto: 2 2 | ambra | $(2, 2)$ | se
-punto: -2 -2 | ambra | $(-2, -2)$ | no
+punto: -2 -2 | ambra | $(-2, -2)$ | ne
 punto: 1 -1 | ambra | $(1, -1)$ | se
 punto: -1 1 | ambra | $(-1, 1)$ | no
 vettore: 0 0 1.4 1.4 | accento | spesso | $u_1$ | no
@@ -113380,6 +115846,459 @@ D: Sul modello del problema 1 c) dell'appello dell'08/09/2025. Quale di questi g
 - Gli appunti delle lezioni [D24](D24_omomorfismi_classi_resto_rsa.html), [D25](D25_congruenze_lineari_criteri_divisibilita.html) e [D26](D26_gruppi_ciclici.html), scritti sul libro di A. Mori, *Lezioni di Matematica Discreta*, cap. 6 (pp. 124–127) e cap. 7 (pp. 134–150).
 - Appello di Matematica Discreta del 03/02/2026: quiz, domande 9 (versioni 2 e 4) e 10 (versioni 2 e 4); problema 2, punto a), versioni C e D, con le soluzioni ufficiali; punto b), versione C. Appello dell'08/09/2025, problema 1, punto c).
 - Le date delle lezioni vengono dal calendario ufficiale del canale B. Gli argomenti della D25 e della D26 li ho scelti io dal libro.
+
+
+---
+
+<!-- FILE: contesto_ai/MDAG/riassunti/settimana_12_AG.md -->
+> File: `contesto_ai/MDAG/riassunti/settimana_12_AG.md`
+
+```yaml
+corso: MDAG
+modulo: AG
+lezione: S12
+tipo: riassunto
+titolo: "Settimana 12 (AG): il teorema spettrale"
+data: 2026-12-15
+docenti: Reto Buzano e Marco Radeschi
+sopratitolo: Riassunto settimanale · Algebra lineare e Geometria · Canali A, B e C · 14/12 – 18/12/2026
+descrizione: >-
+  Riassunto della settimana 12 di Algebra lineare e Geometria: il teorema spettrale, la versione con le matrici
+  simmetriche e ortogonali, il metodo per trovare una base ortonormale di autovettori, con sei domande costruite
+  sui problemi veri degli appelli.
+lede: >-
+  L'ultima lezione delle dispense risponde a una domanda sola: quando una matrice ha una base di autovettori
+  perpendicolari tra loro e lunghi 1. Per le matrici reali la risposta si vede a occhio: quando è simmetrica.
+materiale: dispense
+scheda:
+  Lezioni: "[L26](L26_teorema_spettrale_2.html) mar 15/12"
+  Dispense: Buzano e Radeschi, lezione 26, pp. 134–138
+  Tempo di ripasso: 30 minuti
+fonte: >-
+  Gli appunti della lezione L26 di Algebra lineare e Geometria, scritti sulle dispense 2026 di Buzano e Radeschi;
+  appelli del 15/01/2026 (problema 11) e del 05/02/2026 (problema 12)
+appunti_html: appunti/MDAG/riassunto_settimana_12_AG.html
+genera_html: true
+```
+
+## In breve
+
+- Una matrice diagonalizzabile ha una base di autovettori. Il **teorema spettrale** dice quando quella base si può scegliere **ortonormale**: vettori perpendicolari tra loro e lunghi 1.
+- Succede esattamente quando l'applicazione è **autoaggiunta** e gli autovalori sono reali. Per una matrice reale, con il prodotto scalare di sempre: quando è **simmetrica**.
+- Una matrice reale simmetrica ha **tutti gli autovalori reali** ed è sempre diagonalizzabile.
+- Gli autovettori di autovalori **diversi** di una matrice simmetrica sono già perpendicolari.
+- Messi in colonna i vettori della base ortonormale si ottiene una matrice **ortogonale**, la cui inversa è la trasposta.
+- Nei problemi d'esame con un parametro si calcola la trasposta meno la matrice: i valori che la annullano sono quelli per cui la base ortonormale di autovettori esiste.
+
+> [!NOTA] Le lezioni della settimana
+> Nel canale B le ore di Algebra lineare sono state tre: martedì 15, mercoledì 16 e giovedì 17/12 (dal calendario ufficiale). Le dispense hanno una lezione per incontro e la L26 è l'ultima: l'ho messa al 15/12. Le altre due ore sono rimaste per esercizi e ripasso; che cosa è stato fatto in aula non lo so.
+
+## L26 · Il teorema spettrale (mar 15/12)
+
+Gli autovettori di una matrice qualsiasi stanno su rette messe come capita; quelli di una matrice simmetrica stanno su rette perpendicolari.
+
+**Due matrici a confronto.** Hanno tutte e due autovalori 3 e 1.
+
+- La matrice simmetrica con righe $(2, 1)$ e $(1, 2)$ ha autovettori $(1, 1)$ e $(1, -1)$. Il loro prodotto scalare è $1 - 1 = 0$: sono perpendicolari.
+- La matrice con righe $(3, 1)$ e $(0, 1)$ ha autovettori $(1, 0)$ e $(-1, 2)$. Il loro prodotto scalare è $-1$: non lo sono.
+
+```grafico
+titolo: La matrice simmetrica con righe (2, 1) e (1, 2) allunga di 3 la retta di (1, 1) e lascia ferma quella di (1, −1). Le due rette sono perpendicolari
+x: -3.5 3.5
+y: -3 3.5
+retta: 0 0 1 1 | accento | tratteggio
+retta: 0 0 1 -1 | viola | tratteggio
+vettore: 3 3 | accento | sottile | $(3, 3)$ | so
+vettore: 1 1 | accento | spesso | $(1, 1)$ | no
+vettore: 1 -1 | viola | spesso | $(1, -1)$ | e
+```
+
+**Il teorema.** Un endomorfismo è autoaggiunto esattamente quando ha una base ortonormale di autovettori e tutti i suoi autovalori sono reali (teorema 26.1). Vale con i vettori reali e con quelli complessi.
+
+**Con i complessi la condizione sugli autovalori serve.** L'applicazione di $\C^2$ che manda $(x, y)$ in $(ix, y)$ ha una base ortonormale di autovettori, la base canonica, ma non è autoaggiunta: l'autovalore $i$ non è reale.
+
+**Con le matrici reali** (corollario 26.2) tre fatti vanno sempre insieme:
+
+1. $A$ è simmetrica;
+2. c'è una base ortonormale di autovettori;
+3. c'è una matrice ortogonale $M$ con ${}^tM A M$ diagonale.
+
+Una matrice **ortogonale** ha per colonne una base ortonormale, e la sua inversa è la trasposta: per questo nel punto 3 non c'è nessuna inversa da calcolare.
+
+**Due conseguenze da ricordare.** Una matrice reale simmetrica ha solo autovalori reali: lo garantisce il teorema, prima ancora di calcolare il polinomio caratteristico. E una matrice reale **non** simmetrica non ha mai una base ortonormale di autovettori, anche quando è diagonalizzabile.
+
+::: prova La matrice con righe $(1, 4)$ e $(4, -5)$ ha una base ortonormale di autovettori? E quella con righe $(1, 4)$ e $(0, 2)$?
+La prima sì: è simmetrica. La seconda no: è diagonalizzabile, perché ha due autovalori diversi, 1 e 2, ma non è simmetrica.
+:::
+
+> [!RICORDA]
+> - Reale e simmetrica: autovalori reali, diagonalizzabile, base ortonormale di autovettori.
+> - Reale e non simmetrica: nessuna base ortonormale di autovettori.
+> - Ortogonale: colonne ortonormali, inversa uguale alla trasposta.
+
+## L26 · Il metodo e la PCA
+
+Trovare la base ortonormale di autovettori di una matrice simmetrica è la diagonalizzazione di sempre, con due passi in più alla fine.
+
+1. **Controlla** che la matrice sia simmetrica.
+2. **Autovalori**: le radici del polinomio caratteristico.
+3. **Autospazi**: una base per ognuno.
+4. **Dentro** un autospazio con più di una dimensione, rendi i vettori perpendicolari con Gram–Schmidt. Tra autospazi diversi lo sono già.
+5. **Dividi** ogni vettore per la sua lunghezza.
+6. In colonna danno $M$, ortogonale, e ${}^tM A M$ ha sulla diagonale gli autovalori, nello stesso ordine.
+
+**Un esempio con un autovalore doppio.** La matrice $3 \times 3$ con 2 sulla diagonale e 1 altrove ha autovalori 4 e 1, il secondo doppio.
+
+| Autovalore | Autospazio | Vettori perpendicolari | Lunghi 1 |
+|---|---|---|---|
+| 4 | la retta di $(1, 1, 1)$ | $(1, 1, 1)$ | diviso per $\sqrt 3$ |
+| 1 | il piano $x_1 + x_2 + x_3 = 0$ | $(1, -1, 0)$ e $(1, 1, -2)$ | divisi per $\sqrt 2$ e $\sqrt 6$ |
+
+Nel piano la base trovata risolvendo il sistema è $(1, -1, 0)$ e $(1, 0, -1)$, che non sono perpendicolari: Gram–Schmidt cambia il secondo in $(1, 1, -2)$.
+
+**Con un parametro.** Se la matrice dipende da $k$, si calcola ${}^tA - A$. I valori di $k$ che la rendono zero sono quelli per cui $A$ è simmetrica, e quindi quelli per cui esiste la base ortonormale di autovettori.
+
+**La PCA.** Da un insieme di dati con media zero si costruisce una matrice simmetrica. Per il teorema spettrale ha una base ortonormale di autovettori: quelli con gli autovalori più grandi indicano le direzioni in cui i dati variano di più. È l'unico collegamento con l'informatica della lezione, e non è materia dei problemi.
+
+::: prova Una matrice simmetrica $3 \times 3$ ha autovalori 5, 5 e 2. In quale autospazio serve Gram–Schmidt?
+In quello di 5, che ha dimensione 2. L'autovettore di 2 è già perpendicolare a tutto l'autospazio di 5.
+:::
+
+> [!RICORDA]
+> - Autovalori diversi: autovettori già perpendicolari.
+> - Gram–Schmidt solo dentro un autospazio con più dimensioni.
+> - Alla fine ogni vettore va diviso per la sua lunghezza.
+> - Con un parametro: ${}^tA - A$ uguale a zero.
+
+## Verso l'esame
+
+- **Problema 11**: quasi sempre una matrice con un parametro. Dove compare il teorema spettrale la richiesta è «per quali valori ammette autovalori reali e una base ortonormale di autovettori». Segue il calcolo della base per un valore (appello del 15/01/2026). Nell'appello del 24/01/2024 bastava notare che per un certo valore la matrice è simmetrica per concludere che è diagonalizzabile.
+- **Quiz**: una domanda teorica nell'appello del 16/01/2025 (matrice simmetrica con due soli autovalori).
+- Senza calcolatrice le radici quadrate si lasciano scritte: $\frac{1}{\sqrt 6}(1, 2, 1)$ va bene così.
+- Sul foglio da 4 facciate conviene avere il corollario 26.2 e i sei passi del metodo.
+
+## Domande di ripasso
+
+::: domanda Che cosa dice il teorema spettrale?
+Che un endomorfismo è autoaggiunto esattamente quando ha una base ortonormale di autovettori e i suoi autovalori sono reali.
+:::
+
+::: domanda Come si riconosce a occhio una matrice reale con una base ortonormale di autovettori?
+È simmetrica.
+:::
+
+::: domanda Che cos'è una matrice ortogonale?
+Una matrice le cui colonne sono una base ortonormale. La sua inversa è la trasposta.
+:::
+
+::: domanda Quando serve Gram–Schmidt nel metodo?
+Solo dentro un autospazio di dimensione almeno 2. Gli autovettori di autovalori diversi sono già perpendicolari.
+:::
+
+::: domanda Come si trovano i valori di un parametro per cui c'è una base ortonormale di autovettori?
+Si calcola la trasposta meno la matrice e si cercano i valori che la rendono zero.
+:::
+
+## Quiz d'esame
+
+Negli appelli il teorema spettrale compare quasi solo nei problemi a risposta aperta. Le domande qui sotto sono costruite su due di quei problemi, con le matrici dei fogli d'esame: le prime quattro seguono le soluzioni ufficiali, le ultime due leggono lo stesso problema con il teorema spettrale. Tutte le risposte sono ricontrollate con un programma.
+
+```quiz
+D: Appello del 15/01/2026, problema 11, punto 1. Sia $A = \begin{pmatrix} 1 & k^2 & 0 \\ k & k + 1 & k \\ 0 & k & 1 \end{pmatrix}$ con $k$ reale. Per quali valori di $k$ la matrice è invertibile?
++ per $k \ne 1$ e $k \ne -1$
+- per $k \ne 1$
+- per $k \ne 0$
+- per ogni $k$
+- per $k \ne 0$ e $k \ne 1$
+= Il determinante è $-(k - 1)(k + 1)^2$: si annulla per $k = 1$ e per $k = -1$. La più insidiosa è «per $k \ne 0$ e $k \ne 1$»: 0 e 1 sono i valori per cui la matrice è simmetrica, che è la domanda del punto successivo.
+
+D: Appello del 15/01/2026, problema 11, punto 2. Per la stessa matrice $A$, per quali valori di $k$ ci sono autovalori reali e una base ortonormale di autovettori?
++ per $k = 0$ e per $k = 1$
+- solo per $k = 1$
+- per ogni $k$
+- per $k = 1$ e per $k = -1$
+- per nessun $k$
+= Per il teorema spettrale serve che $A$ sia simmetrica. In ${}^tA - A$ l'unico numero che può non essere zero è $k - k^2$, che si annulla per $k = 0$ e per $k = 1$. La più insidiosa è «solo per $k = 1$»: con $k = 0$ la matrice è l'identità, che è simmetrica e ha ogni base ortonormale come base di autovettori.
+
+D: Appello del 15/01/2026, problema 11, punto 3. Con $k = 1$ la matrice è $\begin{pmatrix} 1 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 1 \end{pmatrix}$. Quali sono i suoi autovalori?
++ 0, 1 e 3
+- 1, 2 e 1
+- 0, 1 e 2
+- 1, 1 e 2
+- $-1$, 1 e 3
+= Il polinomio caratteristico è $\lambda(1 - \lambda)(\lambda - 3)$. Un controllo senza conti: il determinante è 0, quindi 0 è un autovalore, e la somma degli autovalori deve dare la traccia, che è 4. La più insidiosa è «1, 2 e 1», i numeri della diagonale: sono gli autovalori solo per le matrici triangolari.
+
+D: Appello del 15/01/2026, problema 11, punto 3. Per la stessa matrice, quale di queste è una base ortonormale di autovettori?
++ $\frac{1}{\sqrt 3}(1, -1, 1)$, $\frac{1}{\sqrt 2}(1, 0, -1)$, $\frac{1}{\sqrt 6}(1, 2, 1)$
+- $(1, -1, 1)$, $(1, 0, -1)$, $(1, 2, 1)$
+- $\frac{1}{\sqrt 3}(1, 1, 1)$, $\frac{1}{\sqrt 2}(1, 0, -1)$, $\frac{1}{\sqrt 6}(1, -2, 1)$
+- $(1, 0, 0)$, $(0, 1, 0)$, $(0, 0, 1)$
+- $\frac{1}{\sqrt 3}(1, -1, 1)$, $\frac{1}{\sqrt 2}(1, 0, -1)$, $\frac{1}{\sqrt 2}(1, 1, 0)$
+= Gli autovettori di 0, 1 e 3 sono $(1, -1, 1)$, $(1, 0, -1)$ e $(1, 2, 1)$: sono perpendicolari perché gli autovalori sono diversi, e vanno divisi per le lunghezze $\sqrt 3$, $\sqrt 2$ e $\sqrt 6$. La più insidiosa è la terna non divisa: è una base ortogonale di autovettori, ma i vettori non sono lunghi 1. La terna con $(1, 1, 1)$ è ortonormale ma non è fatta di autovettori.
+
+D: Appello del 05/02/2026, problema 12. La matrice simmetrica è $S = \begin{pmatrix} 2 & k & 0 \\ k & 2 & k \\ 0 & k & 2 \end{pmatrix}$ e $u_2 = (1, \sqrt 2, 1)$ è uno dei vettori della base data nel testo. Con $k = 1$, $u_2$ è un autovettore di $S$? Con quale autovalore?
++ sì, con autovalore $2 + \sqrt 2$
+- sì, con autovalore $2 - \sqrt 2$
+- sì, con autovalore 2
+- sì, con autovalore $\sqrt 2$
+- no, non è un autovettore
+= $S u_2 = (2 + \sqrt 2,\ 2 + 2\sqrt 2,\ 2 + \sqrt 2)$, che è $(2 + \sqrt 2) \cdot u_2$, perché $(2 + \sqrt 2) \cdot \sqrt 2 = 2\sqrt 2 + 2$. La più insidiosa è $2 - \sqrt 2$, che è l'autovalore di $u_3 = (1, -\sqrt 2, 1)$. L'autovalore 2 è quello di $u_1 = (1, 0, -1)$.
+
+D: Appello del 05/02/2026, problema 12, punto 1. I tre vettori $u_1 = (1, 0, -1)$, $u_2 = (1, \sqrt 2, 1)$, $u_3 = (1, -\sqrt 2, 1)$ sono autovettori di $S$ con autovalori 2, $2 + \sqrt 2\,k$ e $2 - \sqrt 2\,k$. Qual è la matrice del prodotto scalare $g_S$ rispetto a questa base?
++ la matrice diagonale con 4, $8 + 4\sqrt 2\,k$ e $8 - 4\sqrt 2\,k$
+- la matrice diagonale con 2, $2 + \sqrt 2\,k$ e $2 - \sqrt 2\,k$
+- la matrice $S$ stessa
+- la matrice identità
+- una matrice non diagonale, perché la base non è ortonormale
+= Il numero al posto $i, j$ è ${}^t u_i S u_j$, cioè l'autovalore di $u_j$ per il prodotto scalare di $u_i$ con $u_j$. I tre vettori sono perpendicolari, quindi fuori dalla diagonale c'è zero. Sulla diagonale c'è l'autovalore per la lunghezza al quadrato: le lunghezze al quadrato sono 2, 4 e 4. La più insidiosa è la diagonale con i soli autovalori: sarebbe giusta se i vettori fossero lunghi 1.
+```
+
+## Fonti
+
+- Gli appunti della lezione [L26](L26_teorema_spettrale_2.html), scritti sulle dispense 2026 di Reto Buzano e Marco Radeschi (lezione 26, pp. 134–138).
+- Appelli di Algebra lineare e Geometria con le soluzioni ufficiali: 15/01/2026 (problema 11, punti 1, 2 e 3) e 05/02/2026 (problema 12, punto 1). Nell'appello i problemi chiedono una risposta scritta: le cinque risposte di ogni domanda sono mie. La lettura del problema 12 con gli autovettori non è nella soluzione ufficiale, che calcola i prodotti uno per uno e arriva alla stessa matrice.
+- La data della lezione viene dal calendario ufficiale del canale B.
+
+
+---
+
+<!-- FILE: contesto_ai/MDAG/riassunti/settimana_12_MD.md -->
+> File: `contesto_ai/MDAG/riassunti/settimana_12_MD.md`
+
+```yaml
+corso: MDAG
+modulo: MD
+lezione: S12
+tipo: riassunto
+titolo: "Settimana 12 (MD): generatori dei gruppi ciclici e i problemi d'esame"
+data: 2026-12-18
+docenti: Andrea Mori, Ignazio Longhi e Lea Terracini
+sopratitolo: Riassunto settimanale · Matematica Discreta · Canali A, B e C · 14/12 – 18/12/2026
+descrizione: >-
+  Riassunto della settimana 12 di Matematica Discreta: generatori, periodi e sottogruppi dei gruppi ciclici, e i due
+  problemi dell'appello dell'08/06/2026 svolti (Euclide, Bézout, equazioni con soluzioni intere, congruenze,
+  un omomorfismo con nucleo e immagine), con otto domande dei quiz e dei problemi d'esame.
+lede: >-
+  Due lezioni: la prima chiude il libro, con tutto quello che si sa di un gruppo ciclico a partire da un massimo
+  comun divisore; la seconda mette in fila i conti dei due problemi di un appello vero. In tutte e due il conto
+  che decide è lo stesso: un massimo comun divisore o un periodo.
+materiale: libro
+scheda:
+  Lezioni: "[D27](D27_generatori_sottogruppi_ciclici.html) lun 14/12 · [D28](D28_appello_svolto_problemi.html) ven 18/12"
+  Libro: A. Mori, Lezioni di Matematica Discreta, cap. 6, pp. 124–127, e cap. 7, pp. 134–135
+  Tempo di ripasso: 40 minuti
+fonte: >-
+  Gli appunti delle lezioni D27 e D28 di Matematica Discreta; appello del 10/09/2026 (quiz e problema 2), appello
+  dell'08/06/2026 (problemi 1 e 2)
+appunti_html: appunti/MDAG/riassunto_settimana_12_MD.html
+genera_html: true
+```
+
+## In breve
+
+- Una classe genera il gruppo additivo $\mathbb{Z}_N$ **esattamente quando** il suo rappresentante non ha divisori comuni con $N$. I generatori sono quanti dice la funzione di Eulero.
+- Il **periodo** di una classe è il modulo diviso per il massimo comun divisore tra modulo e rappresentante. In un gruppo ciclico qualsiasi vale la stessa regola, con gli esponenti.
+- Un gruppo ciclico con $n$ elementi ha **un sottogruppo per ogni divisore** di $n$, e uno solo.
+- I problemi d'esame valgono 11 punti l'uno e sono **in catena**: il massimo comun divisore del primo punto serve nei successivi.
+- Una funzione che manda una classe in una **potenza** è ben definita quando il periodo della base divide il modulo di partenza. Il nucleo sono i multipli del periodo, l'immagine sono le potenze della base.
+
+> [!NOTA] Le lezioni della settimana
+> Nel canale B: lunedì 14/12 la D27 e venerdì 18/12 la D28, dal calendario ufficiale. Gli argomenti li ho scelti io: il diario dell'anno scorso finisce alla lezione 24, e con la D27 il libro è finito. La D28 è un appello svolto, quello dell'08/06/2026. Quello che è stato fatto davvero in aula non lo so.
+
+## D27 · Generatori e sottogruppi dei gruppi ciclici (lun 14/12)
+
+Di un gruppo ciclico si sa tutto con un massimo comun divisore.
+
+**Generatori di $\mathbb{Z}_N$.** La classe di $k$ genera il gruppo additivo $\mathbb{Z}_N$ quando $k$ e $N$ non hanno divisori comuni. In $\mathbb{Z}_{12}$ generano le classi di 1, 5, 7 e 11: sono $\varphi(12) = 4$. Per trovare tra cinque numeri quello che **non** genera si fattorizza il modulo e si cerca il numero che ha uno di quei fattori.
+
+**Periodo di una classe.** In $\mathbb{Z}_N$ la classe di $k$ ha periodo $N$ diviso per $\mathrm{MCD}(k, N)$. In $\mathbb{Z}_{40}$ la classe di 15 ha periodo $40 : 5 = 8$.
+
+**Un gruppo ciclico qualsiasi.** Se $g$ genera un gruppo con $n$ elementi, la potenza $g^k$ ha periodo $n$ diviso per $\mathrm{MCD}(k, n)$. Gli altri generatori sono le potenze con esponente senza divisori comuni con $n$. In $\mathbb{Z}_{13}^\times$, che ha 12 elementi ed è generato dalla classe di 2, i generatori sono $2^1$, $2^5$, $2^7$ e $2^{11}$: le classi di 2, 6, 11 e 7.
+
+**Sottogruppi.** Un gruppo ciclico con $n$ elementi ha esattamente un sottogruppo per ogni divisore $d$ di $n$, ed è ciclico: lo genera $g^{n/d}$. In $\mathbb{Z}_{12}$ i sottogruppi sono sei, con 1, 2, 3, 4, 6 e 12 elementi.
+
+**Omomorfismi.** Un omomorfismo che parte da un gruppo ciclico è deciso dall'immagine del generatore. Non tutte le immagini vanno bene: il periodo dell'immagine deve dividere l'ordine del gruppo di partenza.
+
+::: prova Nel gruppo $\mathbb{Z}_{19}^\times$, che ha 18 elementi, che periodo può avere un elemento? Quanti generatori ha il gruppo, sapendo che è ciclico?
+Il periodo divide 18: può essere 1, 2, 3, 6, 9 o 18. I generatori sono $\varphi(18) = \varphi(2) \cdot \varphi(9) = 1 \cdot 6 = 6$.
+:::
+
+> [!RICORDA]
+> - Generatore di $\mathbb{Z}_N$: nessun divisore comune con $N$. Sono $\varphi(N)$.
+> - Periodo: ordine del gruppo diviso per il massimo comun divisore con l'esponente.
+> - Un sottogruppo per ogni divisore dell'ordine.
+> - In $\mathbb{Z}_p^\times$ gli esponenti si confrontano con $p - 1$, non con $p$.
+
+## D28 · Un appello svolto: i due problemi (ven 18/12)
+
+I due problemi dell'8 giugno 2026 mettono in fila quasi tutta l'aritmetica del corso.
+
+**Problema 1, in catena.** I numeri sono 1392 e 120.
+
+1. **Euclide.** $1392 = 11 \cdot 120 + 72$, poi $120 = 72 + 48$, $72 = 48 + 24$, $48 = 2 \cdot 24$. Il massimo comun divisore è 24.
+2. **Bézout**, risalendo senza fare i prodotti: $24 = 2 \cdot 1392 - 23 \cdot 120$.
+3. **Equazioni.** $1392x + 120y = 10$ non ha soluzioni intere, perché 24 non divide 10. Con 72 al posto di 10 sì: l'identità moltiplicata per 3 dà $x = 6$, $y = -69$.
+4. **Congruenza** $1392x \equiv 24^{46} \pmod{120}$. Si divide tutto per 24, modulo compreso: $58x \equiv 24^{45} \pmod 5$. Modulo 5, 58 vale 3 e 24 vale $-1$: resta $3x \equiv -1$, cioè $x \equiv 3 \pmod 5$. Modulo 120 le soluzioni sono 24.
+
+Nella soluzione ufficiale l'ultimo passaggio ha una svista e dà $x \equiv 2$: con $x = 2$ i due lati della congruenza non coincidono, con $x = 3$ sì.
+
+**Problema 2, un omomorfismo.** La funzione manda la classe di $a$ modulo 30 nella classe di $2^a$ modulo 7. Tutto dipende dal **periodo** della classe di 2 modulo 7, che è 3: le potenze sono 2, 4, 1.
+
+- **Ben definita**: il periodo, 3, divide il modulo di partenza, 30.
+- **Omomorfismo**: è la regola delle potenze, la somma degli esponenti diventa il prodotto.
+- **Nucleo**: le classi multiple di 3, che sono 10.
+- **Immagine**: le classi di 1, 2 e 4, che sono 3. Controllo: $10 \cdot 3 = 30$.
+- **Controimmagine** di un insieme: per ogni elemento ci si chiede prima se è nell'immagine. La classe di 3 non lo è, e non porta niente.
+
+Il disegno mostra la versione B dello stesso problema: da $\mathbb{Z}_{24}$ a $\mathbb{Z}_5^\times$, dove la classe di 2 ha periodo 4.
+
+```grafico
+titolo: La versione B: le 24 classi di partenza divise in quattro file da sei, secondo il resto nella divisione per 4. Ogni fila finisce in una sola classe modulo 5. La fila in verde è il nucleo
+x: 0 12
+y: 0 8.6
+assi: no
+griglia: no
+proporzioni: libere
+poligono: 0.2 6.7 7.2 6.7 7.2 8.2 0.2 8.2 | verde | tenue
+poligono: 0.2 4.6 7.2 4.6 7.2 6.1 0.2 6.1 | blu
+poligono: 0.2 2.5 7.2 2.5 7.2 4 0.2 4 | blu
+poligono: 0.2 0.4 7.2 0.4 7.2 1.9 0.2 1.9 | blu
+testo: 3.7 7.45 | verde | "0, 4, 8, …, 20"
+testo: 3.7 5.35 | blu | "1, 5, 9, …, 21"
+testo: 3.7 3.25 | blu | "2, 6, 10, …, 22"
+testo: 3.7 1.15 | blu | "3, 7, 11, …, 23"
+freccia: 7.4 7.45 9.6 7.45 | verde
+freccia: 7.4 5.35 9.6 5.35 | blu
+freccia: 7.4 3.25 9.6 3.25 | blu
+freccia: 7.4 1.15 9.6 1.15 | blu
+poligono: 9.8 6.85 11.6 6.85 11.6 8.05 9.8 8.05 | verde | tenue
+poligono: 9.8 4.75 11.6 4.75 11.6 5.95 9.8 5.95 | ambra
+poligono: 9.8 2.65 11.6 2.65 11.6 3.85 9.8 3.85 | ambra
+poligono: 9.8 0.55 11.6 0.55 11.6 1.75 9.8 1.75 | ambra
+testo: 10.7 7.45 | verde | "1"
+testo: 10.7 5.35 | ambra | "2"
+testo: 10.7 3.25 | ambra | "4"
+testo: 10.7 1.15 | ambra | "3"
+```
+
+::: prova Nella versione B, quanti elementi hanno il nucleo e l'immagine? Qual è la controimmagine dell'insieme fatto dalle classi di 2 e di 3 modulo 5?
+Il nucleo ha 6 elementi, l'immagine 4: $6 \cdot 4 = 24$. La controimmagine sono le due file che finiscono in 2 e in 3: le classi dispari modulo 24, che sono 12.
+:::
+
+> [!RICORDA]
+> - Risalita di Bézout: si sostituiscono i resti, non si fanno i prodotti.
+> - Congruenza: si divide tutto per il massimo comun divisore, anche il modulo; le potenze si riducono prima.
+> - Funzione «classe in potenza»: prima il periodo della base, poi tutto il resto.
+> - Ordine del nucleo per ordine dell'immagine: ordine del gruppo di partenza.
+
+## Verso l'esame
+
+- **Quiz**: «quale classe non è un generatore» e «l'inverso moltiplicativo di…» sono due domande del quiz del 10/09/2026. La prima si chiude fattorizzando il modulo, la seconda con Euclide o provando le cinque risposte.
+- **Problemi**: aritmetica in catena e omomorfismo tra classi resto sono i due problemi dell'08/06/2026. Nell'appello del 10/09/2026 il problema 2 chiede un inverso, una congruenza e un sottogruppo generato da una classe.
+- Nei problemi servono i passaggi e una frase che li giustifica. Il controllo con un numero trova gli errori dell'ultima riga.
+- Alla prova di Matematica Discreta sono ammessi libro e appunti.
+
+## Domande di ripasso
+
+::: domanda Quali classi generano il gruppo additivo $\mathbb{Z}_N$, e quante sono?
+Quelle il cui rappresentante non ha divisori comuni con $N$. Sono $\varphi(N)$.
+:::
+
+::: domanda Come si calcola il periodo di una potenza $g^k$ in un gruppo ciclico con $n$ elementi?
+$n$ diviso per il massimo comun divisore tra $k$ e $n$.
+:::
+
+::: domanda Quanti sottogruppi ha un gruppo ciclico con $n$ elementi?
+Uno per ogni divisore di $n$.
+:::
+
+::: domanda Quando un'equazione $ax + by = c$ ha soluzioni intere?
+Quando il massimo comun divisore di $a$ e $b$ divide $c$. Una soluzione si ottiene moltiplicando l'identità di Bézout.
+:::
+
+::: domanda Come si risolve una congruenza con una potenza grande a destra?
+Si divide tutto per il massimo comun divisore, modulo compreso, poi si riduce la base della potenza modulo il nuovo modulo.
+:::
+
+::: domanda Come si trovano nucleo e immagine della funzione che manda la classe di $a$ in una potenza con esponente $a$?
+Il nucleo sono le classi multiple del periodo della base, l'immagine sono le potenze della base.
+:::
+
+## Quiz d'esame
+
+Le prime quattro domande sono vere: quiz dell'appello del 10/09/2026, in versioni diverse da quelle usate nelle lezioni. Le altre quattro sono costruite sui problemi indicati, che nell'appello chiedono una risposta scritta: i numeri sono quelli dei fogli. Le risposte sono ricontrollate con un programma.
+
+```quiz
+D: Quiz del 10/09/2026, domanda 8, versione 2. Quale dei seguenti NON è un generatore del gruppo additivo $\mathbb{Z}_{69}$?
++ 33
+- 22
+- 17
+- 40
+- 28
+= $69 = 3 \cdot 23$. Tra i cinque numeri l'unico multiplo di 3 è 33, e nessuno è multiplo di 23. La più insidiosa è 22: è pari e non è primo, ma con 69 non ha fattori in comune.
+
+D: Quiz del 10/09/2026, domanda 8, versione 4. Quale dei seguenti NON è un generatore del gruppo additivo $\mathbb{Z}_{69}$?
++ 46
+- 22
+- 52
+- 17
+- 28
+= Qui il fattore in comune è l'altro: $46 = 2 \cdot 23$, e $69 = 3 \cdot 23$. Nessuno dei cinque numeri è un multiplo di 3. La più insidiosa è 52: è pari come 46, ma è $4 \cdot 13$ e con 69 non ha fattori in comune.
+
+D: Quiz del 10/09/2026, domanda 9, versione 2. L'inverso moltiplicativo di 29 modulo 57 è
++ 2
+- 13
+- 20
+- 26
+- non esiste
+= $29 \cdot 2 = 58$, che supera 57 di 1. La più insidiosa è «non esiste»: 57 non è primo, è $3 \cdot 19$, ma 29 non ha fattori in comune con 57 e quindi l'inverso c'è. Le altre tre risposte sono gli inversi delle altre versioni.
+
+D: Quiz del 10/09/2026, domanda 9, versione 4. L'inverso moltiplicativo di 22 modulo 57 è
++ 13
+- 2
+- 20
+- 26
+- non esiste
+= $22 \cdot 13 = 286 = 5 \cdot 57 + 1$. Si trova con Euclide oppure provando le risposte: $22 \cdot 2 = 44$, $22 \cdot 20 = 440$, che dà resto 41, e $22 \cdot 26 = 572$, che dà resto 2. La più insidiosa è 26, che dà resto 2: è il doppio di quella giusta.
+
+D: Appello del 10/09/2026, problema 2, punto a), versione B. Qual è l'inverso di 47 nel gruppo $\mathbb{Z}_{125}^\times$?
++ 8
+- 12
+- 117
+- 47
+- non esiste
+= $47 \cdot 8 = 376 = 3 \cdot 125 + 1$. Con Euclide: $125 = 2 \cdot 47 + 31$, $47 = 31 + 16$, $31 = 16 + 15$, $16 = 15 + 1$, e la risalita dà $1 = 8 \cdot 47 - 3 \cdot 125$. La più insidiosa è 12: è la risposta della versione A, dove il numero è 73. 117 è l'opposto di 8, e darebbe $-1$.
+
+D: Appello del 10/09/2026, problema 2, punto c), versione B. Sia $H$ il sottogruppo generato dalla classe di 7 in $\mathbb{Z}_{19}^\times$. Quanti elementi ha $H$?
++ 3
+- 18
+- 6
+- 9
+- 2
+= $7^2 = 49$ dà resto 11, e $7^3$ dà $11 \cdot 7 = 77$, cioè 1: il periodo è 3 e $H$ è fatto dalle classi di 1, 7 e 11. La più insidiosa è 18, l'ordine di tutto il gruppo: 7 non è un generatore. L'isomorfismo chiesto dal testo parte da $\mathbb{Z}_3$ e manda la classe di $k$ in $7^k$.
+
+D: Appello dell'08/06/2026, problema 1, punto 2, versione C. Il massimo comun divisore di 936 e 168 è 24, e $24 = 2 \cdot 936 - 11 \cdot 168$. Quale coppia è una soluzione di $936x + 168y = 72$?
++ $x = 6$, $y = -33$
+- $x = 2$, $y = -11$
+- $x = 6$, $y = 33$
+- $x = 3$, $y = -11$
+- nessuna: l'equazione non ha soluzioni intere
+= 72 è $3 \cdot 24$: si moltiplica l'identità per 3, tutti e due i coefficienti. La più insidiosa è $x = 2$, $y = -11$, che dà 24 e non 72. Con $y = 33$ il segno è sbagliato. Le soluzioni ci sono, perché 24 divide 72.
+
+D: Appello dell'08/06/2026, problema 2, punto c), versione B. La funzione $\varphi \colon \mathbb{Z}_{24} \to \mathbb{Z}_5^\times$ manda $[a]_{24}$ in $[2^a]_5$, e $X = \{[1]_{24}, [4]_{24}, [7]_{24}\}$. Qual è $\varphi(X)$?
++ $\{[1]_5, [2]_5, [3]_5\}$
+- $\{[2]_5, [3]_5\}$
+- $\{[1]_5, [2]_5, [4]_5\}$
+- $\{[2]_5\}$
+- $\{[1]_5, [2]_5, [3]_5, [4]_5\}$
+= Le potenze di 2 modulo 5 sono 2, 4, 3, 1, con periodo 4. Gli esponenti 1, 4 e 7 danno resto 1, 0 e 3 nella divisione per 4: i valori sono 2, 1 e 3. La più insidiosa è $\{[1]_5, [2]_5, [4]_5\}$: sono le prime potenze di 2 senza la riduzione degli esponenti. L'insieme con quattro classi è tutta l'immagine, non l'immagine di $X$.
+```
+
+## Fonti
+
+- Gli appunti delle lezioni [D27](D27_generatori_sottogruppi_ciclici.html) e [D28](D28_appello_svolto_problemi.html), scritti sul libro di A. Mori, *Lezioni di Matematica Discreta*, cap. 6 (pp. 124–127) e cap. 7 (pp. 134–135).
+- Appello di Matematica Discreta del 10/09/2026: quiz, domande 8 e 9 (versioni 2 e 4), con le risposte ufficiali; problema 2, punti a) e c), versione B (solo il testo). Appello dell'08/06/2026: problema 1, versione C, e problema 2, versione B (solo i testi); versione A con la soluzione ufficiale.
+- Le date delle lezioni vengono dal calendario ufficiale del canale B. Gli argomenti delle due lezioni li ho scelti io.
 
 
 ---

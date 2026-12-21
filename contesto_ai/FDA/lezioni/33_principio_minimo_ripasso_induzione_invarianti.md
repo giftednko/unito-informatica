@@ -2,6 +2,7 @@
 corso: FDA
 lezione: "33"
 titolo: "Principio del minimo; ripasso di induzione e invarianti"
+data: 2026-12-18
 docenti: Stefano Berardi
 sopratitolo: Canale B · Lezione 33 · Libro, parte 2, §2.5 e ripasso dei §2.4–2.5
 descrizione: >-
@@ -37,7 +38,7 @@ genera_html: true
 - **Ripasso**: induzione in tre mosse (base, ipotesi, passo); induzione forte quando serve più del caso precedente; invariante di ciclo in tre controlli (prima del ciclo, dopo un giro, all'uscita).
 
 > [!CANALI]
-> **Canale B.** È la lezione 34 del docente, la 33 di questi appunti, prevista per venerdì 18/12, dalle 11 alle 13: l'ultima prima delle vacanze. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Principio del Minimo. Ripasso sulle Lezioni 19-22, ovvero: prove per induzione e invarianti. Esempio di un quiz su tali argomenti». Le lezioni 19–22 del docente sono, in questi appunti, la [18](18_induzione.html), la [19](19_induzione_forte.html), la [20](20_invarianti_potenza_veloce.html) e la [21](21_invarianti_vettori_somma_zeri.html): il ripasso rimanda lì per i dettagli.
+> **Canale B.** È la lezione 34 del docente, la 33 di questi appunti, di venerdì 18/12, dalle 11 alle 13: l'ultima prima delle vacanze. L'ho scritta **prima** della lezione, sul diario pubblicato in anticipo: «Principio del Minimo. Ripasso sulle Lezioni 19-22, ovvero: prove per induzione e invarianti. Esempio di un quiz su tali argomenti». Le lezioni 19–22 del docente sono, in questi appunti, la [18](18_induzione.html), la [19](19_induzione_forte.html), la [20](20_invarianti_potenza_veloce.html) e la [21](21_invarianti_vettori_somma_zeri.html): il ripasso rimanda lì per i dettagli.
 >
 > **Canali A e C.** Il libro e l'esame sono gli stessi.
 >
